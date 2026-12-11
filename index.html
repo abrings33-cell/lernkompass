@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="LernKompass – dein übersichtlicher Lernbereich für iPhone, iPad und Mac.">
+  <meta name="application-name" content="LernKompass">
+  <meta name="color-scheme" content="dark light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LernKompass">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>LernKompass</title>
+</head>
+<body>
+  <div class="app-frame">
+    <header class="topbar">
+      <a class="brand" href="#start" aria-label="LernKompass Startseite">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8.5c4.2-2.1 8-1.6 11 1.1v15c-3-2.7-6.8-3.2-11-1.1z"/><path d="M27 8.5c-4.2-2.1-8-1.6-11 1.1v15c3-2.7 6.8-3.2 11-1.1z"/><path d="M16 9.5v15"/></svg></span>
+        <span class="brand-copy"><strong>LernKompass</strong><small>Dein Lernbereich</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="save-status" id="save-status"><span class="status-dot"></span> Auf diesem Gerät gespeichert</span>
+        <button class="install-button" id="install-app" type="button" aria-haspopup="dialog">
+          <span aria-hidden="true">⇩</span><span class="install-label">App installieren</span>
+        </button>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="Hauptnavigation">
+        <div class="sidebar-label">LERNEN</div>
+        <button class="nav-item active" data-view="lernen" type="button"><span class="nav-icon">▦</span><span>Mein Lernbereich</span></button>
+        <button class="nav-item" data-view="material" type="button"><span class="nav-icon">▤</span><span>Schulmaterialien</span></button>
+        <button class="nav-item" data-view="fortschritt" type="button"><span class="nav-icon">◷</span><span>Fortschritt</span></button>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-label">MEINE FÄCHER</div>
+        <div class="subject-list" id="subject-list">
+          <button class="subject-item selected" data-subject="Mathematik" type="button"><span class="subject-dot math"></span>Mathematik</button>
+          <button class="subject-item" data-subject="Deutsch" type="button"><span class="subject-dot german"></span>Deutsch</button>
+          <button class="subject-item" data-subject="Englisch" type="button"><span class="subject-dot english"></span>Englisch</button>
+          <button class="subject-item" data-subject="Geschichte" type="button"><span class="subject-dot history"></span>Geschichte</button>
+          <button class="subject-item" data-subject="Erdkunde" type="button"><span class="subject-dot geography"></span>Erdkunde</button>
+          <button class="subject-item" data-subject="Biologie" type="button"><span class="subject-dot biology"></span>Biologie</button>
+          <button class="subject-item" data-subject="Physik" type="button"><span class="subject-dot physics"></span>Physik</button>
+          <button class="subject-item" data-subject="Chemie" type="button"><span class="subject-dot chemistry"></span>Chemie</button>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="local-note"><span class="lock-icon">◈</span><span>Deine Einstellungen bleiben zunächst lokal auf diesem Gerät.</span></div>
+          <button class="nav-item" data-view="einstellungen" type="button"><span class="nav-icon">⚙</span><span>Einstellungen</span></button>
+        </div>
+      </aside>
+
+      <main class="main-content" id="main-content">
+        <section class="welcome-row" id="start">
+          <div>
+            <div class="eyebrow">DEIN PERSÖNLICHER LERNBEREICH</div>
+            <h1>Schön, dass du da bist.</h1>
+            <p class="muted">Lerne in deinem Tempo. Du bestimmst, wie tief du einsteigen möchtest.</p>
+          </div>
+          <div class="level-chip"><span class="level-dot"></span> Klasse 10 · Realschule</div>
+        </section>
+
+        <section class="setup-card panel" aria-labelledby="setup-title">
+          <div class="section-heading">
+            <div><div class="eyebrow">LERNSESSION</div><h2 id="setup-title">Was möchtest du lernen?</h2></div>
+            <span class="subtle-icon" aria-hidden="true">✦</span>
+          </div>
+          <div class="setup-grid">
+            <label class="field"><span>Fach</span><select id="subject-select"><option>Mathematik</option><option>Deutsch</option><option>Englisch</option><option>Geschichte</option><option>Erdkunde</option><option>Biologie</option><option>Physik</option><option>Chemie</option></select></label>
+            <label class="field"><span>Thema</span><input id="topic-input" type="text" value="Lineare Funktionen" maxlength="100" placeholder="Zum Beispiel: Lineare Funktionen"></label>
+          </div>
+          <fieldset class="choice-fieldset"><legend>Woher soll der Lernstoff kommen?</legend>
+            <label class="choice-card"><input type="radio" name="source" value="Schulmaterialien" checked><span class="choice-indicator"></span><span><strong>Meine Schulmaterialien</strong><small>Arbeitsblätter, Buchseiten oder eigene Notizen</small></span></label>
+            <label class="choice-card"><input type="radio" name="source" value="KI-Recherche"><span class="choice-indicator"></span><span><strong>KI-Recherche</strong><small>Erklärt mit Modellwissen; keine Live-Websuche</small></span></label>
+            <label class="choice-card"><input type="radio" name="source" value="Kombination"><span class="choice-indicator"></span><span><strong>Beides zusammen</strong><small>Schulmaterial und ergänzende Erklärungen</small></span></label>
+          </fieldset>
+          <div class="mode-area"><span class="field-title">Was ist dein Lernziel?</span><div class="mode-grid" role="group" aria-label="Lernziel">
+            <button class="mode-button selected" data-mode="Verstehen" type="button"><span>◉</span><strong>Verstehen</strong><small>Zusammenhänge erkennen</small></button>
+            <button class="mode-button" data-mode="Einprägen" type="button"><span>▣</span><strong>Einprägen</strong><small>Wissen behalten</small></button>
+            <button class="mode-button" data-mode="Anwenden" type="button"><span>⌁</span><strong>Anwenden</strong><small>Selbstständig lösen</small></button>
+            <button class="mode-button" data-mode="Prüfen" type="button"><span>✓</span><strong>Prüfen</strong><small>Für Klassenarbeiten üben</small></button>
+          </div></div>
+          <div class="setup-footer"><span class="muted small">Ohne Zeitlimit · Fehler sind Teil des Lernens</span><button class="primary-button" id="start-session" type="button">Lernsession öffnen <span aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="lesson-area" id="lesson-area" aria-labelledby="lesson-title">
+          <div class="lesson-heading">
+            <div><div class="eyebrow">DEINE LERNEINHEIT</div><h2 id="lesson-title">Lineare Funktionen</h2><p class="muted small" id="lesson-meta">Mathematik · Klasse 10 · Realschule</p></div>
+            <div class="progress-summary"><span class="progress-number" id="progress-number">0%</span><span class="muted small">abgeschlossen</span></div>
+          </div>
+          <div class="progress-track" aria-label="Lernfortschritt"><span id="progress-fill"></span></div>
+          <div class="lesson-tabs" role="tablist" aria-label="Lernschritte">
+            <button class="lesson-tab active" role="tab" aria-selected="true" data-tab="erklaerung" type="button">01 <span>Erklärung</span></button>
+            <button class="lesson-tab" role="tab" aria-selected="false" data-tab="grafik" type="button">02 <span>Grafik</span></button>
+            <button class="lesson-tab" role="tab" aria-selected="false" data-tab="beispiel" type="button">03 <span>Beispiel</span></button>
+            <button class="lesson-tab" role="tab" aria-selected="false" data-tab="ueben" type="button">04 <span>Üben</span></button>
+          </div>
+          <div class="lesson-card panel">
+            <article class="lesson-pane active" id="pane-erklaerung" role="tabpanel">
+              <div class="content-kicker">GRUNDLAGE</div><h3>Was ist eine lineare Funktion?</h3>
+              <p>Eine lineare Funktion beschreibt einen Zusammenhang zwischen zwei Größen. Ihr Graph ist eine gerade Linie.</p>
+              <div class="formula-card"><span class="formula-caption">DIE ALLGEMEINE FORM</span><div class="formula">y = m · x + b</div></div>
+              <div class="meaning-grid"><div class="meaning-card blue"><span class="math-letter">m</span><strong>Steigung</strong><p>Wie stark die Gerade steigt oder fällt.</p></div><div class="meaning-card pink"><span class="math-letter">b</span><strong>Startwert</strong><p>Wo die Gerade die y-Achse schneidet.</p></div></div>
+              <div class="remember-box"><span class="remember-symbol">✦</span><p><strong>Merke:</strong> m beschreibt die Steigung. b ist der Startwert auf der y-Achse.</p></div>
+            </article>
+            <article class="lesson-pane" id="pane-grafik" role="tabpanel" hidden>
+              <div class="content-kicker">VISUELLE ERKLÄRUNG</div><h3>Die Gerade im Koordinatensystem</h3><p>Hier siehst du die Funktion <strong>y = 2 · x + 3</strong>. Sie startet bei 3 und steigt pro Schritt nach rechts um 2.</p>
+              <div class="chart-wrap"><svg viewBox="0 0 520 320" class="function-chart" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Graph der Funktion y gleich 2x plus 3</title><desc id="chart-desc">Eine ansteigende blaue Gerade. Sie schneidet die y-Achse bei 3 und steigt pro x-Schritt um 2.</desc><defs><pattern id="chart-grid" width="48" height="38" patternUnits="userSpaceOnUse"><path d="M 48 0 L 0 0 0 38" fill="none" stroke="var(--chart-grid)" stroke-width="1"/></pattern></defs><rect x="46" y="16" width="448" height="266" fill="url(#chart-grid)"/><path d="M46 301H500 M94 16V301" stroke="var(--chart-axis)" stroke-width="2"/><path d="M46 282 L382 16" stroke="#78AFFF" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="244" r="6" fill="#F09BC5" stroke="var(--panel)" stroke-width="3"/><circle cx="142" cy="206" r="5" fill="#78AFFF"/><circle cx="190" cy="168" r="5" fill="#78AFFF"/><circle cx="238" cy="130" r="5" fill="#78AFFF"/><g fill="var(--chart-label)" font-size="12"><text x="88" y="318">0</text><text x="136" y="318">1</text><text x="184" y="318">2</text><text x="232" y="318">3</text><text x="280" y="318">4</text><text x="30" y="265">2</text><text x="30" y="227">4</text><text x="30" y="189">6</text><text x="30" y="151">8</text><text x="503" y="318">x</text><text x="102" y="16">y</text></g><text x="108" y="260" fill="#F09BC5" font-size="13" font-weight="700">Startwert 3</text><text x="255" y="103" fill="#78AFFF" font-size="13" font-weight="700">Steigung 2</text></svg></div>
+              <div class="meaning-grid"><div class="meaning-card pink"><strong>(0 | 3)</strong><p>Startpunkt auf der y-Achse.</p></div><div class="meaning-card blue"><strong>+2 pro Schritt</strong><p>Die Gerade steigt nach rechts.</p></div></div>
+            </article>
+            <article class="lesson-pane" id="pane-beispiel" role="tabpanel" hidden>
+              <div class="content-kicker">SCHRITT FÜR SCHRITT</div><h3>Ein Beispiel mit Rechenweg</h3><p>Gegeben ist <strong>y = 2 · x + 3</strong>. Wir setzen x = 2 ein.</p>
+              <ol class="calculation-steps"><li><span>1</span><div><strong>x durch 2 ersetzen</strong><div class="equation">y = 2 · 2 + 3</div></div></li><li><span>2</span><div><strong>Zuerst multiplizieren</strong><div class="equation">y = 4 + 3</div></div></li><li><span>3</span><div><strong>Dann addieren</strong><div class="equation result">y = 7</div></div></li></ol>
+              <div class="remember-box"><span class="remember-symbol">✓</span><p>Für x = 2 ist der passende y-Wert 7.</p></div>
+            </article>
+            <article class="lesson-pane" id="pane-ueben" role="tabpanel" hidden>
+              <div class="content-kicker">DU BIST DRAN</div><h3>Teste dein Verständnis</h3><p>Gegeben ist diese Funktion:</p><div class="formula-card"><div class="formula">y = 3 · x + 2</div></div><fieldset class="quiz-options"><legend>Was ist der Startwert b?</legend><label><input type="radio" name="answer" value="3"><span>3</span></label><label><input type="radio" name="answer" value="2"><span>2</span></label><label><input type="radio" name="answer" value="1"><span>1</span></label></fieldset><button id="check-answer" class="primary-button" type="button">Antwort überprüfen</button><div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div></article>
+            <div class="lesson-footer"><button class="secondary-button" id="previous-tab" type="button">← Zurück</button><button class="primary-button" id="next-tab" type="button">Weiter <span aria-hidden="true">→</span></button></div>
+          </div>
+        </section>
+
+        <section class="material-section panel" id="material-section"><div class="section-heading"><div><div class="eyebrow">DEINE QUELLEN</div><h2>Schulmaterial hinzufügen</h2></div><span class="subtle-icon">▤</span></div><p class="muted">TXT- und MD-Dateien werden zunächst nur lokal gelesen. Sie werden nur dann an die KI gesendet, wenn du das ausdrücklich auswählst.</p><label class="upload-button" for="material-file">＋ Datei auswählen <span>TXT oder MD</span></label><input id="material-file" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown"><div id="material-preview" class="material-preview" aria-live="polite">Noch keine Datei ausgewählt.</div></section>
+      </main>
+
+      <aside class="tutor-column" aria-label="KI-Erklärbereich">
+        <section class="tutor-card panel" id="tutor-card">
+          <div class="tutor-header">
+            <div class="tutor-avatar">✦</div>
+            <div class="tutor-title-wrap"><h2>KI-Lernbegleiter</h2><span class="offline-label" id="ai-status"><span class="status-dot"></span> Noch nicht verbunden</span></div>
+          </div>
+          <p class="muted small">Stelle deine Frage direkt hier. Die KI antwortet in LernKompass und erklärt in überschaubaren Schritten.</p>
+
+          <details class="ai-connection" id="ai-connection" open>
+            <summary>KI-Verbindung einrichten</summary>
+            <div class="ai-connection-fields">
+              <label class="field"><span>Worker-Adresse</span><input id="ai-endpoint" type="url" inputmode="url" placeholder="https://dein-worker.workers.dev/chat" autocomplete="url"></label>
+              <label class="field"><span>Persönlicher App-Zugangscode</span><input id="app-access-code" type="password" placeholder="Dein selbst gewählter Zugangscode" autocomplete="off"></label>
+              <div class="connection-actions"><button class="secondary-button" id="save-ai-config" type="button">Speichern</button><button class="secondary-button" id="test-ai-connection" type="button">Verbindung testen</button></div>
+              <p class="micro-note">Hier wird kein externer Modell-API-Schlüssel benötigt. Workers AI wird über eine geschützte Cloudflare-Bindung aufgerufen. Die Worker-Adresse und dein persönlicher App-Code werden nur in diesem Browser gespeichert.</p>
+            </div>
+          </details>
+
+          <div class="ai-privacy-note"><strong>Datenschutzhinweis:</strong> Wenn du eine Frage absendest, werden deine Frage, ein kurzer Ausschnitt des bisherigen Chatverlaufs und der Lernkontext an Cloudflare Workers AI übertragen. Cloudflare gibt für normale, nicht zustandsbehaftete Inferenz an, Eingaben und Ausgaben nach der Verarbeitung nicht zu speichern und sie nicht zum Trainieren von KI-Modellen zu verwenden. Technische Betriebsdaten können weiterhin verarbeitet werden. Schulmaterialtext wird nur bei aktiviertem Mitsende-Kästchen übertragen. Bitte keine vollständigen Namen, Adressen, Passwörter oder vertraulichen Angaben eingeben.</div>
+
+          <div class="suggestion-list"><span class="field-title">Beispielfragen</span><button class="suggestion" data-question="Was bedeutet die Steigung m?" type="button">Was bedeutet die Steigung m?</button><button class="suggestion" data-question="Wie finde ich den Startwert b?" type="button">Wie finde ich den Startwert b?</button><button class="suggestion" data-question="Kannst du ein weiteres Beispiel zeigen?" type="button">Zeige ein weiteres Beispiel</button></div>
+
+          <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Text aus meinem Schulmaterial zusammen mit der Frage an die KI senden</span></label>
+          <div class="tutor-chat" id="tutor-chat" aria-live="polite" aria-label="Chatverlauf"><div class="chat-message assistant"><span class="chat-role">LernKompass</span><div class="chat-bubble">Hallo! Ich kann dir Themen erklären, Rechenwege zeigen und mit dir üben. Richte zuerst die KI-Verbindung ein.</div></div></div>
+          <label class="field tutor-input"><span>Deine Frage</span><textarea id="tutor-question" rows="4" maxlength="5000" placeholder="Was ist noch unklar?"></textarea></label>
+          <button class="primary-button full-width" id="ask-tutor" type="button">KI fragen <span aria-hidden="true">→</span></button>
+          <button class="text-button" id="clear-chat" type="button">Chatverlauf auf diesem Gerät löschen</button>
+        </section>
+        <section class="privacy-card"><span>◈</span><div><strong>Dein Lernstand bleibt lokal</strong><p>Einstellungen und Chatverlauf werden auf diesem Gerät gespeichert. Bei einer KI-Anfrage werden die aktuelle Frage, die letzten Chatnachrichten und der Lernkontext übertragen. Materialtext nur bei aktivem Mitsende-Häkchen.</p></div></section>
+      </aside>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="active" data-view="lernen" type="button"><span>▦</span> Lernen</button>
+      <button data-view="material" type="button"><span>▤</span> Material</button>
+      <button data-view="fortschritt" type="button"><span>◷</span> Fortschritt</button>
+      <button data-view="einstellungen" type="button"><span>⚙</span> Mehr</button>
+    </nav>
+    <dialog class="install-dialog" id="install-dialog" aria-labelledby="install-dialog-title">
+      <div class="install-dialog-content">
+        <div class="install-dialog-top">
+          <div class="install-dialog-icon" aria-hidden="true">⇩</div>
+          <button class="icon-button dialog-close" id="close-install-dialog" type="button" aria-label="Fenster schließen">×</button>
+        </div>
+        <h2 id="install-dialog-title">LernKompass installieren</h2>
+        <p class="muted" id="install-dialog-intro">Installiere LernKompass wie eine App auf deinem Gerät.</p>
+        <div class="install-instructions" id="install-instructions"></div>
+        <p class="install-note" id="install-note"></p>
+        <button class="primary-button full-width" id="install-dialog-done" type="button">Verstanden</button>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

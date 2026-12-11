@@ -1,0 +1,80 @@
+LERNKOMPASS V12 – CLOUDflare Workers AI EINRICHTEN
+==================================================
+
+ZIEL
+Die KI antwortet direkt im Erklärfenster. Verwendet wird Cloudflare Workers AI mit GLM-4.7-Flash. Es ist KEIN separater Modell-API-Schlüssel erforderlich. Der Worker ruft das Modell über eine geschützte Cloudflare-AI-Bindung auf.
+
+KOSTEN UND LIMITS
+- Cloudflare Workers AI weist im Workers-Free-Tarif 10.000 Neurons pro Tag kostenlos aus. Das Kontingent ist kontoübergreifend für Workers AI und wird täglich um 00:00 UTC zurückgesetzt.
+- Wenn das Free-Kontingent aufgebraucht ist, schlagen weitere KI-Anfragen fehl. Es erfolgt kein automatischer Wechsel in einen kostenpflichtigen Tarif.
+- Verwende ausschließlich Workers Free. NICHT auf Workers Paid wechseln und keine Prepaid-AI-Gateway-Guthaben aktivieren.
+- Das Free-Kontingent ist begrenzt; es gibt keine Garantie für unbegrenzte Nutzung, Kapazität oder dauerhafte Modellverfügbarkeit.
+
+DATENSCHUTZ
+- Cloudflare beschreibt Workers AI-Standardanfragen ohne zustandsbehaftete Funktionen mit Zero Data Retention: Eingaben und Ausgaben werden nach der Verarbeitung nicht weiter gespeichert und nicht zum Training von KI-Modellen verwendet. Technische Betriebsmetadaten können verarbeitet/gespeichert werden.
+- Der Worker in diesem Projekt schreibt keine Lernfragen in eigene Logs oder Datenbanken.
+- Deine Fragen, der begrenzte Gesprächsverlauf und Fach/Thema/Lernziel werden an Cloudflare Workers AI übertragen. Schulmaterialtext wird nur übertragen, wenn du in der App das Mitsende-Kästchen ausdrücklich aktivierst.
+- Keine vollständigen Namen, Adressen, Passwörter oder vertrauliche Angaben senden. Diagnosen oder andere Gesundheitsangaben sind für die Lernanpassung nicht nötig; die App verwendet stattdessen sachliche Lernpräferenzen wie klare Schritte und gut lesbare Erklärungen.
+- Das Cloudflare-Konto und die Bereitstellung sollten von einer erziehungsberechtigten Person verwaltet werden.
+
+TEIL A – APP AUF GITHUB PAGES VERÖFFENTLICHEN
+1. Entpacke LernKompass-V12-Cloudflare-AI.zip auf dem Mac.
+2. Erstelle auf GitHub ein Repository namens lernkompass. Für GitHub Free muss es öffentlich sein; der Quellcode ist dann für andere einsehbar. Lade keine privaten Schulunterlagen, persönlichen Daten oder Zugangsdaten hoch.
+3. Lade den INHALT des Ordners LernKompass-PWA in das Hauptverzeichnis des Repositorys hoch. index.html, app.js, styles.css, sw.js und manifest.webmanifest müssen direkt dort liegen; assets bleibt ein Ordner.
+4. Repository → Settings → Pages → Source: Deploy from a branch → Branch main → /(root) → Save.
+5. Warte auf die Veröffentlichung. Die App-Adresse ist https://DEIN-GITHUB-NAME.github.io/lernkompass/ .
+6. Der Origin für die Worker-Freigabe lautet nur https://DEIN-GITHUB-NAME.github.io (ohne /lernkompass/).
+
+TEIL B – CLOUDFLARE WORKER ERSTELLEN
+1. Öffne https://dash.cloudflare.com/ mit dem Cloudflare-Konto, das von der erziehungsberechtigten Person verwaltet wird. Bleibe beim kostenlosen Workers-Free-Tarif.
+2. Öffne Workers & Pages und erstelle einen Worker namens lernkompass-ai.
+3. Öffne Edit code. Ersetze den Beispielcode vollständig durch den Inhalt von worker/index.js aus diesem Paket. Speichern/Deploy.
+4. Öffne beim Worker Settings → Bindings (je nach Dashboard ggf. Settings → Variables and Secrets oder Bindings). Füge eine Workers AI-Bindung hinzu.
+5. Wähle als Binding name exakt AI. Speichern und den Worker erneut deployen. Diese Bindung stellt env.AI im Code bereit; sie ersetzt jeden separaten Modell-API-Schlüssel.
+6. Öffne Settings → Variables and Secrets und richte folgende Werte ein:
+   SECRET: APP_ACCESS_CODE
+     Ein selbst gewählter, langer, zufälliger Zugangscode (mindestens 24 Zeichen). Nur auf deinen eigenen Geräten in LernKompass eingeben.
+   TEXT VARIABLE: ALLOWED_ORIGINS
+     https://DEIN-GITHUB-NAME.github.io
+   TEXT VARIABLE: MODEL_ID
+     @cf/zai-org/glm-4.7-flash
+7. Speichern und deployen. Falls das Dashboard die AI-Bindung an einer anderen Stelle führt, verwende die Bindings-Oberfläche und achte darauf, dass der Name AI lautet.
+8. Notiere die Worker-Adresse. Sie sieht ungefähr so aus: https://lernkompass-ai.DEIN-KONTO.workers.dev
+   Chat-Adresse: https://lernkompass-ai.DEIN-KONTO.workers.dev/chat
+   Test-Adresse: https://lernkompass-ai.DEIN-KONTO.workers.dev/health
+
+TEIL C – LERNKOMPASS VERBINDEN
+1. Öffne die veröffentlichte GitHub-Pages-Adresse.
+2. Öffne im KI-Erklärbereich den Abschnitt „KI-Verbindung einrichten“.
+3. Trage die Worker-Adresse mit /chat ein.
+4. Trage denselben APP_ACCESS_CODE ein, den Cloudflare als Secret speichert.
+5. Speichern und dann Verbindung testen.
+6. Testfrage: „Erkläre mir den Unterschied zwischen Steigung m und Startwert b.“
+
+TEIL D – AUF APPLE-GERÄTEN INSTALLIEREN
+- iPhone/iPad: HTTPS-App-Adresse in Safari öffnen → Teilen → Zum Home-Bildschirm → ggf. „Als Web-App öffnen“ aktivieren → Hinzufügen.
+- Mac: HTTPS-App-Adresse in Safari öffnen → Ablage → Zum Dock hinzufügen.
+
+WAS IN DIESER VERSION AN DIE KI GEHT
+- aktuelle Frage;
+- Fach, Thema, Lernziel und Quelle;
+- bis zu 10 vorherige Chatnachrichten in gekürzter Form;
+- TXT-/MD-Materialtext (maximal 6.000 Zeichen), aber nur wenn das Mitsende-Kästchen aktiviert ist.
+
+WAS NICHT ENTHALTEN IST
+- Keine automatische Synchronisierung zwischen Geräten; der Chat bleibt lokal je Gerät.
+- TXT/MD werden lokal gelesen. PDF-Textextraktion ist noch nicht eingebaut.
+- Kein Benutzerkonto; der App-Zugangscode ist ein einfacher privater Zugangsschutz, kein vollwertiges Benutzerkonto.
+
+FEHLERSUCHE
+- 401: App-Zugangscode stimmt nicht mit APP_ACCESS_CODE überein.
+- 403: ALLOWED_ORIGINS stimmt nicht exakt mit dem GitHub-Pages-Origin überein.
+- 503 mit Hinweis AI-Bindung: Workers AI-Binding fehlt oder heißt nicht AI.
+- 429: Free-Neuron-Tageskontingent oder Modellkapazität erreicht; später erneut versuchen. Nicht auf Paid wechseln, wenn die App kostenlos bleiben soll.
+- Failed to fetch: Worker-Adresse, HTTPS und Origin-Freigabe prüfen.
+
+SICHERHEIT
+- Es wird kein Modell-API-Schlüssel in der App benötigt.
+- APP_ACCESS_CODE als Cloudflare Secret speichern und nicht im GitHub-Repository veröffentlichen.
+- Der App-Zugangscode wird in jedem Browser lokal gespeichert und ist kein Ersatz für ein Benutzerkontensystem. Nutze ihn nur auf eigenen Geräten und teile ihn nicht.
+- Keine privaten Schulunterlagen oder persönlichen Daten im öffentlichen GitHub-Repository speichern.

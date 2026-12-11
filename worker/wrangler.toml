@@ -1,0 +1,10 @@
+name = "lernkompass-ai"
+main = "index.js"
+compatibility_date = "2026-12-11"
+
+[ai]
+binding = "AI"
+
+[vars]
+MODEL_ID = "@cf/zai-org/glm-4.7-flash"
+# ALLOWED_ORIGINS und APP_ACCESS_CODE werden im Dashboard konfiguriert.

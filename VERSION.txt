@@ -1,0 +1,5 @@
+LernKompass V12
+Build-Datum: 11.12.2026
+KI-Anbieter: Cloudflare Workers AI
+Modell: @cf/zai-org/glm-4.7-flash
+Status: App und Worker-Code vorbereitet; echter KI-Betrieb nach Cloudflare-Worker-Bereitstellung und AI-Bindung.
