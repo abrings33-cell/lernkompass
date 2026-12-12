@@ -1,4 +1,4 @@
-# LernKompass V15 – lokale KI
+# LernKompass V16.2 – lokale KI und Bildgenerierung
 
 LernKompass läuft als installierbare PWA. Die KI-Inferenz erfolgt direkt auf dem Gerät über WebLLM und WebGPU. Es gibt keine Cloudflare-KI-API und keinen Server, an den Chat oder Schulmaterialien gesendet werden.
 
@@ -19,6 +19,16 @@ Der erste Start lädt WebLLM und das Modell von externen Paket-/Modelldiensten. 
 - WebLLM-Version: 0.2.89.
 
 Die tatsächliche Nutzbarkeit hängt von WebGPU, Safari-Version und verfügbarem Gerätespeicher ab. Ein echter iPad-Test ist noch erforderlich.
+
+## Echte KI-Bilder
+
+- In LernKompass den Bereich „Echte KI-Bilder“ öffnen.
+- Verwendet wird NanoDiffuser: ein kleines, lokal im Browser laufendes Text-zu-Bild-Modell mit WebGPU.
+- Beim ersten Start werden ungefähr 400 MB Modell-Dateien geladen; die Berechnung läuft anschließend auf der Geräte-GPU, nicht auf einem KI-Server.
+- Ausgabe: 512 × 512 Pixel. Das Modell benötigt WebGPU mit `shader-f16`; bei nicht unterstützten Geräten wird die Funktion gesperrt.
+- Der Modellcache wird getrennt vom App-Cache gespeichert. Browser können Cache-Dateien bei Platzmangel dennoch löschen.
+- Bildbeschreibungen bleiben lokal. Modell- und Programmbibliotheken werden aus externen Quellen geladen.
+- Modellinformationen und Lizenz: https://huggingface.co/utkucoban/NanoDiffuser
 
 ## Online-Recherche
 
