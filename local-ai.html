@@ -532,6 +532,11 @@ function buildVisualMatchQuiz(spec){
  return{question:'Welcher Begriff passt zu dieser Erklärung? '+target.detail,options,correct:'A',hint:'Suche nach dem Begriff, der genau zu dieser Erklärung gehört.',explanation:target.title+' passt zu dieser Erklärung. Lies die Bildkarte noch einmal und vergleiche die Begriffe.'};
 }
 const quizStates=new WeakMap();
+function setLearningStage(source,stage){
+ const board=source?.matches?.('.learning-board')?source:source?.closest?.('.learning-board')||source?.previousElementSibling?.querySelector?.('.learning-board');
+ if(!board)return;
+ board.querySelectorAll('.learning-journey-step').forEach((step,index)=>step.classList.toggle('active',index<stage));
+}
 function addInteractiveQuiz(quiz,links=[]){
  const box=document.createElement('div');box.className='msg assistant quiz-message';
  const who=document.createElement('div');who.className='who';who.textContent='LernKompass · Übe selbst';
@@ -748,6 +753,7 @@ $('chat').addEventListener('click',e=>{
   const detail=card?.querySelector('.learning-board-detail');
   const ask=card?.querySelector('[data-visual-ask]');
   if(detail){detail.hidden=!detail.hidden;visualToggle.setAttribute('aria-expanded',String(!detail.hidden));if(ask)ask.hidden=detail.hidden}
+  if(detail&&!detail.hidden)setLearningStage(card,2);
   return;
  }
  const visualAsk=e.target.closest('[data-visual-ask]');
@@ -764,13 +770,13 @@ $('chat').addEventListener('click',e=>{
   const correct=choice.dataset.quizChoice===state.correct;state.feedback.hidden=false;
   if(correct){
    state.done=true;box.querySelectorAll('[data-quiz-choice]').forEach(button=>{button.disabled=true;if(button.dataset.quizChoice===state.correct)button.classList.add('correct')});
-   state.tries.textContent='Geschafft!';state.feedback.className='quiz-feedback success';state.feedback.textContent='Richtig! '+state.explanation;appendLearningActions(box,true);
+   state.tries.textContent='Geschafft!';state.feedback.className='quiz-feedback success';state.feedback.textContent='Richtig! '+state.explanation;appendLearningActions(box,true);setLearningStage(box,3);
   }else if(state.attempts===1){
    choice.disabled=true;choice.classList.add('wrong');state.tries.textContent='Noch 1 Versuch';
    state.feedback.className='quiz-feedback retry';state.feedback.textContent='Noch nicht ganz. '+(state.hint||'Schau dir die Bildkarten noch einmal an.')+' Du kannst es noch einmal versuchen.';
   }else{
    state.done=true;box.querySelectorAll('[data-quiz-choice]').forEach(button=>{button.disabled=true;if(button.dataset.quizChoice===state.correct)button.classList.add('correct')});
-   state.tries.textContent='Lösung ansehen';state.feedback.className='quiz-feedback retry';state.feedback.textContent='Die richtige Antwort ist '+state.correct+'. '+state.explanation;appendLearningActions(box,true);
+   state.tries.textContent='Lösung ansehen';state.feedback.className='quiz-feedback retry';state.feedback.textContent='Die richtige Antwort ist '+state.correct+'. '+state.explanation;appendLearningActions(box,true);setLearningStage(box,3);
   }
   $('chat').scrollTop=$('chat').scrollHeight;return;
  }
