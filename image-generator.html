@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1118">
+  <meta name="description" content="Echte KI-Lernbilder direkt auf deinem Gerät erzeugen.">
+  <title>LernKompass – Echte KI-Bilder</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c1118;--panel:#131c28;--panel2:#1b2938;--line:#32475b;--text:#edf6ff;--muted:#b3c5d5;--accent:#65d8ff;--green:#62d99e;--warning:#ffcf70}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(circle at 8% 8%,#103346 0,transparent 30%),radial-gradient(circle at 95% 15%,#282044 0,transparent 26%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .page{width:min(920px,100%);margin:0 auto;padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 24px}
+    .brand{color:var(--text);text-decoration:none;font-weight:850;letter-spacing:.02em}
+    .back{color:var(--accent);font-size:.84rem;text-decoration:none}
+    .eyebrow{color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+    h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:7px 0 10px}
+    .intro{color:var(--muted);max-width:65ch;margin:0 0 18px}
+    .panel{background:linear-gradient(145deg,#172535,#131c28);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 16px 36px #0005}
+    label{display:block;font-weight:750;font-size:.88rem;margin:14px 0 7px}
+    textarea{width:100%;min-height:150px;resize:vertical;padding:13px;border:1px solid #40596e;border-radius:13px;background:#0e1722;color:var(--text);font:inherit;line-height:1.6}
+    textarea:focus{outline:3px solid #00a7d866;border-color:var(--accent)}
+    .hint,.small{color:var(--muted);font-size:.78rem;line-height:1.55}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button,.download{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+    button{background:linear-gradient(100deg,#10a9d2,#087eb4);color:#fff}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .download{display:inline-flex;align-items:center;background:#17384b;border:1px solid #35617a;color:#a6eaff}
+    .status{margin-top:14px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#101a25;color:var(--muted);font-size:.83rem;overflow-wrap:anywhere}
+    .status.error{background:#44251f;border-color:#a45d48;color:#ffe0c9}
+    progress{display:block;width:100%;height:9px;margin-top:10px;accent-color:#18b8df}
+    .result{display:grid;gap:12px;margin-top:20px}
+    .result img{display:block;width:min(100%,640px);height:auto;margin:0 auto;border-radius:15px;border:1px solid #40596e;background:#0b131d}
+    .result[hidden],.download[hidden],progress[hidden]{display:none}
+    .info{display:grid;gap:8px;margin-top:16px;padding:13px;border:1px solid #36566a;border-radius:13px;background:#142c3c;color:#cfeaf5;font-size:.78rem}
+    .info strong{color:#fff}
+    .model-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+    @media(max-width:560px){.page{padding-left:13px;padding-right:13px}.panel{padding:15px}.actions{display:grid;grid-template-columns:1fr}.actions>*{width:100%;text-align:center}.result img{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="./local-ai.html">LernKompass</a>
+      <a class="back" href="./local-ai.html">← Zurück zum Lernbereich</a>
+    </header>
+    <div class="eyebrow">BILDWERKSTATT · LOKALE KI</div>
+    <h1>Erzeuge ein echtes KI-Bild</h1>
+    <p class="intro">Beschreibe, was auf deinem Lernbild zu sehen sein soll. Ein Bildmodell zeichnet ein neues Bild – nicht nur ein vorgefertigtes Symbol oder Diagramm.</p>
+
+    <section class="panel" aria-label="Bild erstellen">
+      <label for="prompt">Was soll auf dem Bild zu sehen sein?</label>
+      <textarea id="prompt" maxlength="900" spellcheck="true"></textarea>
+      <p class="hint">Das Modell arbeitet am besten mit kurzen, konkreten Bildbeschreibungen. Englische Beschreibungen versteht es meist besser. Es erzeugt ein quadratisches Bild mit 512 × 512 Pixeln und schreibt keine zuverlässigen Fachbegriffe in das Bild.</p>
+      <div class="actions">
+        <button id="generate" type="button" disabled>✦ Bild erzeugen</button>
+        <a id="download" class="download" hidden>Bild speichern</a>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Prüfe die lokale GPU …</div>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <section id="result" class="result" hidden aria-label="Erzeugtes Bild">
+        <img id="output" alt="Von der lokalen KI erzeugtes Lernbild">
+        <p class="small">Das Bild wurde neu erzeugt. Prüfe fachliche Details bitte zusätzlich mit deinem Lernmaterial.</p>
+      </section>
+      <div class="info">
+        <div><strong>Direkt auf deinem Gerät:</strong> Die Bildbeschreibung wird nicht an einen KI-Server gesendet. Nur Modell- und Programmdateien werden geladen; die Berechnung läuft über deine GPU.</div>
+        <div><strong>Erster Start:</strong> Etwa 400 MB Modelldateien werden einmalig geladen und im Browser zwischengespeichert. Safari kann Daten bei Speichermangel später wieder entfernen.</div>
+        <div><strong>Modell:</strong> <a class="model-link" href="https://huggingface.co/utkucoban/NanoDiffuser" target="_blank" rel="noopener">NanoDiffuser · OpenRAIL++</a>. Die Bildgenerierung benötigt WebGPU mit shader-f16.</div>
+        <div><strong>Hinweis:</strong> Das ist ein kleines Ein-Schritt-Modell. Die Bilder sind echte KI-Erzeugnisse, aber nicht so präzise wie Bilder aus großen Bildmodellen.</div>
+      </div>
+    </section>
+    <p class="small">Die Bildwerkstatt nutzt den GPU-Speicher allein. Beim Zurückkehren zum Lernbereich musst du die Text-KI gegebenenfalls erneut starten.</p>
+    <footer class="small" style="text-align:center;padding:18px 4px">LernKompass · Version 16.2 · Echte KI-Bilder auf dem Gerät</footer>
+  </div>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const query = new URLSearchParams(location.search);
+    const subjectRaw = query.get('subject') || 'Mathematik';
+    const topic = (query.get('topic') || 'Lineare Funktionen').trim().slice(0, 120);
+    const subjectMap = {
+      Mathematik: 'mathematics',
+      Deutsch: 'German language and literature',
+      Englisch: 'English language',
+      Geschichte: 'history',
+      Erdkunde: 'geography',
+      Biologie: 'biology',
+      Physik: 'physics',
+      Chemie: 'chemistry',
+      Wirtschaft: 'economics'
+    };
+    const subject = subjectMap[subjectRaw] || 'school subject';
+    $('prompt').value = 'Educational illustration for a German secondary school lesson about ' + topic + ' in ' + subject + '. Show the main idea as one clear, memorable visual scene. Colorful polished educational illustration, friendly and easy to understand, balanced composition, clear lighting, no text, no labels, no letters, no watermark.';
+    let worker = null;
+    let busy = false;
+    let imageUrl = null;
+    let supported = false;
+
+    function setStatus(message, error) {
+      $('status').textContent = message;
+      $('status').classList.toggle('error', !!error);
+    }
+    function checkProgress(message, percent) {
+      $('progress').hidden = false;
+      if (Number.isFinite(percent)) $('progress').value = Math.max(0, Math.min(100, percent));
+      else $('progress').removeAttribute('value');
+      setStatus(message, false);
+    }
+    async function checkGpu() {
+      if (!isSecureContext) throw new Error('Die Bild-KI benötigt eine sichere HTTPS-Verbindung.');
+      if (!navigator.gpu) throw new Error('WebGPU ist in diesem Browser nicht verfügbar. Öffne LernKompass in aktuellem Safari.');
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      if (!adapter) throw new Error('Safari hat keinen nutzbaren GPU-Adapter gefunden.');
+      if (!adapter.features.has('shader-f16')) throw new Error('Dieses Gerät bietet die benötigte GPU-Funktion shader-f16 nicht. Das Bildmodell kann auf diesem Browser nicht starten.');
+      if (typeof Float16Array !== 'function') throw new Error('Dieser Browser unterstützt die erforderliche 16-Bit-Verarbeitung nicht.');
+      supported = true;
+      $('generate').disabled = false;
+      setStatus('GPU bereit. Beim ersten Bild werden etwa 400 MB Modelldateien geladen.', false);
+    }
+    function createWorker() {
+      if (worker) return worker;
+      worker = new Worker('./image-worker.js', { type: 'module', name: 'lernkompass-image-model' });
+      worker.addEventListener('message', (event) => {
+        const data = event.data || {};
+        if (data.type === 'progress') {
+          checkProgress(data.message || 'Die Bild-KI arbeitet …', data.percent);
+          return;
+        }
+        if (data.type === 'error') {
+          busy = false;
+          $('generate').disabled = !supported;
+          $('generate').textContent = '✦ Erneut versuchen';
+          $('progress').hidden = true;
+          setStatus(data.message || 'Bildgenerierung fehlgeschlagen.', true);
+          return;
+        }
+        if (data.type === 'result') {
+          busy = false;
+          $('generate').disabled = !supported;
+          $('generate').textContent = '✦ Neues Bild erzeugen';
+          const canvas = document.createElement('canvas');
+          canvas.width = data.width;
+          canvas.height = data.height;
+          const context = canvas.getContext('2d', { alpha: false });
+          if (!context) {
+            setStatus('Das Bild konnte nicht angezeigt werden.', true);
+            return;
+          }
+          context.putImageData(new ImageData(new Uint8ClampedArray(data.pixels), data.width, data.height), 0, 0);
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              setStatus('Das Bild konnte nicht gespeichert werden.', true);
+              return;
+            }
+            if (imageUrl) URL.revokeObjectURL(imageUrl);
+            imageUrl = URL.createObjectURL(blob);
+            $('output').src = imageUrl;
+            $('result').hidden = false;
+            $('download').href = imageUrl;
+            $('download').download = 'lernbild-' + topic.toLowerCase().replace(/[^a-z0-9äöüß-]+/g, '-').replace(/^-|-$/g, '') + '.png';
+            $('download').hidden = false;
+            $('progress').hidden = true;
+            $('progress').value = 100;
+            setStatus('Fertig. Dein Bild wurde direkt auf diesem Gerät erzeugt.', false);
+          }, 'image/png');
+        }
+      });
+      worker.addEventListener('error', (event) => {
+        busy = false;
+        $('generate').disabled = !supported;
+        $('generate').textContent = '✦ Erneut versuchen';
+        $('progress').hidden = true;
+        setStatus('Der Bild-KI-Worker konnte nicht starten: ' + (event.message || 'unbekannter Fehler'), true);
+        try { worker.terminate(); } catch {}
+        worker = null;
+      });
+      return worker;
+    }
+    $('generate').addEventListener('click', () => {
+      if (busy || !supported) return;
+      const prompt = $('prompt').value.trim();
+      if (!prompt) {
+        setStatus('Bitte beschreibe zuerst dein Lernbild.', true);
+        return;
+      }
+      busy = true;
+      $('generate').disabled = true;
+      $('generate').textContent = 'Bild wird erzeugt …';
+      $('download').hidden = true;
+      $('progress').hidden = false;
+      $('progress').value = 0;
+      checkProgress('Starte die lokale Bild-KI …', 1);
+      try {
+        createWorker().postMessage({ type: 'generate', prompt: prompt });
+      } catch (error) {
+        busy = false;
+        $('generate').disabled = false;
+        $('generate').textContent = '✦ Erneut versuchen';
+        $('progress').hidden = true;
+        setStatus(error.message || 'Bild-KI konnte nicht gestartet werden.', true);
+      }
+    });
+    checkGpu().catch((error) => {
+      supported = false;
+      $('generate').disabled = true;
+      setStatus(error.message || 'WebGPU ist nicht verfügbar.', true);
+    });
+  </script>
+</body>
+</html>
