@@ -1,22 +1,167 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.2"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><style>
-:root{color-scheme:dark;font:17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101722;color:#edf2fa}*{box-sizing:border-box}body{margin:0;line-height:1.55;background:linear-gradient(150deg,#111827,#0b1220);min-height:100vh}header,main{width:min(960px,100%);margin:auto;padding:18px}h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:0}h2{font-size:1.2rem;margin:0 0 12px}.muted{color:#b8c5d8}.pill{display:inline-block;padding:5px 10px;border:1px solid #3b506b;border-radius:20px;font-size:.8rem;color:#c9dcf5}.card{background:#192435;border:1px solid #33435a;border-radius:18px;padding:18px;margin-bottom:16px}label{display:block;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;font:inherit;color:#f5f7fb;background:#101a29;border:1px solid #53647b;border-radius:10px;padding:11px;margin-top:5px}textarea{resize:vertical;min-height:90px}input[type=checkbox]{width:auto;margin:0 8px 0 0;transform:scale(1.15)}.check{display:flex;align-items:flex-start;font-weight:500;line-height:1.4}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:#83b6ff;color:#10203a;margin-top:12px;width:100%}.button:disabled{opacity:.5}.secondary{background:#2c3d54;color:#eaf1fb}.status{padding:11px;border-radius:10px;background:#111b2b;color:#cbd8e8;margin-top:10px}.error{color:#ffd0d0;border:1px solid #a34a55}.chat{min-height:160px;max-height:480px;overflow:auto;background:#101a29;border:1px solid #34445a;border-radius:12px;padding:12px}.msg{margin:10px 0}.who{font-size:.78rem;color:#9eb4d2;font-weight:700}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 13px;border-radius:12px;background:#22334a}.user .bubble{background:#24486b}.sources{display:flex;flex-direction:column;gap:5px;margin-top:8px}.sources a{color:#9fc9ff;overflow-wrap:anywhere}.actions{display:flex;gap:10px}.actions .button{flex:1}.note{font-size:.82rem;color:#aab8ca}.progress{width:100%;margin-top:10px;accent-color:#83b6ff}@media(max-width:680px){.grid{grid-template-columns:1fr}.actions{flex-direction:column}}:focus-visible{outline:3px solid #a8ceff;outline-offset:2px}
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.3"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.3">
+<style>
+/* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
+:root{--accent:#8db9ff}
+body{background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none}
+.topbar-actions{gap:14px}
+.device-label{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.online-option{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.8rem;line-height:1.5}
+.online-option input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent-strong)}
+.online-option strong{display:block;color:var(--text);font-size:.82rem;margin-bottom:2px}
+.setup-footer{flex-wrap:wrap}
+.field select,.field input{min-height:46px}
+.field input[type="text"]{min-height:46px}
+.status{margin-top:10px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--muted);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}
+.status.error{background:var(--pink-bg);border-color:var(--pink);color:var(--pink)}
+.progress{width:100%;height:8px;margin-top:8px;accent-color:var(--accent-strong);border-radius:99px;overflow:hidden}
+.lesson-card{display:block}
+.lesson-card h3{margin:8px 0 10px}
+.lesson-copy{color:var(--muted);max-width:70ch;line-height:1.7;font-size:.92rem}
+.lesson-example-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:6px 10px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-size:.7rem;font-weight:750}
+.formula-card{margin:16px 0}
+.chart-wrap{margin-top:16px}
+.tutor-card{align-content:start}
+.tutor-intro{font-size:.8rem;line-height:1.55}
+.local-model-note{padding:10px 11px;background:var(--green-bg);color:var(--green);border-radius:11px;font-size:.72rem;line-height:1.45}
+.local-model-note strong{display:block;margin-bottom:2px}
+.tutor-chat{max-height:430px;overflow:auto;overscroll-behavior:contain;padding:4px 2px;display:grid;gap:12px}
+.msg{display:grid;gap:4px;max-width:100%;margin:0}
+.msg.user{justify-items:end}
+.who{color:var(--muted-2);font-size:.66rem;font-weight:750;letter-spacing:.03em}
+.bubble{max-width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;line-height:1.6}
+.msg.user .bubble{background:var(--accent-bg);border-color:color-mix(in srgb,var(--accent-strong) 45%,var(--line))}
+.sources{display:flex;flex-direction:column;gap:5px;margin-top:8px;font-size:.74rem}
+.sources a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.tutor-input textarea{min-height:108px}
+.tutor-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.tutor-actions .primary-button{width:100%}
+.tutor-actions .secondary-button{min-width:94px}
+.material-section{gap:13px}
+.material-footnote{font-size:.75rem;line-height:1.5}
+.sidebar .subject-item{cursor:default}
+.sidebar .local-note{line-height:1.5}
+.version-note{color:var(--muted-2);font-size:.68rem;text-align:right;padding:0 4px 4px}
+@media(max-width:760px){
+ .topbar{padding-top:env(safe-area-inset-top)}
+ .topbar-actions{gap:8px}
+ .device-label{display:none}
+ .app-layout{padding-top:18px}
+ .welcome-row{gap:10px}
+ .setup-grid{grid-template-columns:1fr}
+ .lesson-heading{align-items:flex-start}
+ .tutor-actions{grid-template-columns:1fr}
+ .tutor-chat{max-height:48vh}
+ .version-note{text-align:center}
+}
 </style></head><body>
-<header><h1>✦ LernKompass</h1><p class="muted">Dein Lernbegleiter – die KI rechnet direkt auf deinem Gerät.</p><span class="pill">Lokale KI · keine Cloud-KI</span><p class="muted" id="device">Gerät wird geprüft …</p></header>
-<main>
-<section class="card"><h2>1. Lernsession</h2><div class="grid">
-<div><label for="subject">Schulfach</label><select id="subject"><option>Mathematik</option><option>Deutsch</option><option>Englisch</option><option>Geschichte</option><option>Erdkunde</option><option>Biologie</option><option>Physik</option><option>Chemie</option><option>Wirtschaft</option></select></div>
-<div><label for="topic">Thema</label><input id="topic" value="Lineare Funktionen" maxlength="120"></div>
-<div><label for="mode">Lernmodus</label><select id="mode"><option>Verstehen</option><option>Einprägen</option><option selected>Anwenden</option><option>Prüfen</option></select></div>
-<div><label for="source">Quelle</label><select id="source"><option value="materials">Schulmaterialien</option><option value="web">Mit Internetquellen lernen</option><option value="both">Schulmaterial + Internetquellen</option></select></div></div>
-<label class="check"><input id="online" type="checkbox" checked><span>Bei Bedarf online nachschlagen (Wikipedia). Nur Fach, Thema und aktuelle Frage werden gesendet.</span></label>
-<label for="material">Schulmaterial (TXT oder MD, bleibt auf dem Gerät)</label><input id="material" type="file" accept=".txt,.md,text/plain,text/markdown">
-<label class="check"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
-<button class="button" id="start">Lokale KI herunterladen und starten</button><progress id="progress" class="progress" max="100" value="0" hidden></progress><div id="status" class="status" role="status" aria-live="polite">Prüfe WebGPU …</div>
-<p class="note">Der erste Modell-Download benötigt WLAN. Danach erzeugt die KI ihre Antworten lokal im Browser. Safari kann Modell-Daten bei Speichermangel aus dem Cache entfernen.</p></section>
-<section class="card"><h2>2. Deine Erklärung</h2><div id="chat" class="chat" role="log" aria-live="polite"><div class="msg"><span class="who">LernKompass</span><div class="bubble">Hallo! Starte zuerst die lokale KI. Danach erkläre ich dir das Thema in kleinen Schritten.</div></div></div>
-<label for="question">Deine Frage</label><textarea id="question" maxlength="3000" placeholder="Was möchtest du verstehen oder üben?"></textarea><div class="actions"><button class="button" id="ask" disabled>KI fragen</button><button class="button secondary" id="clear">Chat löschen</button></div><p class="note">Kurze Abschnitte, einfache Erklärungen und konkrete Beispiele. Du kannst jederzeit nachfragen.</p></section>
-<section class="card"><h2>Datenschutz</h2><p class="note">Fragen, Chatverlauf und Schulmaterialien bleiben auf diesem Gerät. Nur wenn die Online-Recherche aktiviert und nötig ist, wird eine Suchanfrage aus Fach, Thema und aktueller Frage an Wikipedia gesendet. Chatverlauf und Dateiinhalt werden nicht übertragen. Wikipedia ist eine begrenzte Recherche, keine Suche im gesamten Internet. Bitte keine privaten Angaben in Suchfragen schreiben.</p></section>
-<p class="note">LernKompass V15.2 · WebLLM 0.2.89 · WebGPU</p></main>
+<header class="topbar">
+  <a class="brand" href="#start" aria-label="LernKompass Startseite">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8.5c4.2-2.1 8-1.6 11 1.1v15c-3-2.7-6.8-3.2-11-1.1z"/><path d="M27 8.5c-4.2-2.1-8-1.6-11 1.1v15c3-2.7 6.8-3.2 11-1.1z"/><path d="M16 9.5v15"/></svg></span>
+    <span class="brand-copy"><strong>LernKompass</strong><small>Dein persönlicher Lernbereich</small></span>
+  </a>
+  <div class="topbar-actions">
+    <span class="save-status"><span class="status-dot"></span> Chat bleibt lokal</span>
+    <span class="level-chip"><span class="level-dot"></span> Lokale KI</span>
+    <span class="device-label" id="device">Gerät wird geprüft …</span>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar" aria-label="Lernübersicht">
+    <div class="sidebar-label">LERNEN</div>
+    <a class="nav-item active" href="#session"><span class="nav-icon">▦</span><span>Mein Lernbereich</span></a>
+    <a class="nav-item" href="#lesson-area"><span class="nav-icon">◇</span><span>Visuelle Erklärung</span></a>
+    <a class="nav-item" href="#materials"><span class="nav-icon">▤</span><span>Schulmaterialien</span></a>
+    <a class="nav-item" href="#tutor"><span class="nav-icon">✦</span><span>KI-Lernbegleiter</span></a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">MEINE FÄCHER</div>
+    <div class="subject-list">
+      <div class="subject-item selected"><span class="subject-dot math"></span>Mathematik</div>
+      <div class="subject-item"><span class="subject-dot german"></span>Deutsch</div>
+      <div class="subject-item"><span class="subject-dot english"></span>Englisch</div>
+      <div class="subject-item"><span class="subject-dot history"></span>Geschichte</div>
+      <div class="subject-item"><span class="subject-dot geography"></span>Erdkunde</div>
+      <div class="subject-item"><span class="subject-dot biology"></span>Biologie</div>
+      <div class="subject-item"><span class="subject-dot physics"></span>Physik</div>
+      <div class="subject-item"><span class="subject-dot chemistry"></span>Chemie</div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="local-note"><span class="lock-icon">◈</span><span>Deine Fragen und Schulmaterialien bleiben auf diesem Gerät.</span></div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="main-content">
+    <section class="welcome-row" id="start">
+      <div><div class="eyebrow">DEIN PERSÖNLICHER LERNBEREICH</div><h1>Was möchtest du heute lernen?</h1><p class="muted">Lerne in deinem Tempo. Die KI erklärt in überschaubaren Schritten.</p></div>
+      <div class="level-chip"><span class="level-dot"></span> Klasse 10 · Realschule</div>
+    </section>
+
+    <section class="setup-card panel" id="session" aria-labelledby="setup-title">
+      <div class="section-heading"><div><div class="eyebrow">DEINE LERNSSESSION</div><h2 id="setup-title">Lernsession einrichten</h2></div><span class="subtle-icon" aria-hidden="true">✦</span></div>
+      <div class="setup-grid">
+        <label class="field"><span>Schulfach</span><select id="subject"><option>Mathematik</option><option>Deutsch</option><option>Englisch</option><option>Geschichte</option><option>Erdkunde</option><option>Biologie</option><option>Physik</option><option>Chemie</option><option>Wirtschaft</option></select></label>
+        <label class="field"><span>Thema</span><input id="topic" type="text" value="Lineare Funktionen" maxlength="120" placeholder="Zum Beispiel: Lineare Funktionen"></label>
+        <label class="field"><span>Quelle</span><select id="source"><option value="materials">Schulmaterialien</option><option value="web">Mit Internetquellen lernen</option><option value="both">Schulmaterial + Internetquellen</option></select></label>
+        <label class="field"><span>Lernmodus</span><select id="mode"><option>Verstehen</option><option>Einprägen</option><option selected>Anwenden</option><option>Prüfen</option></select></label>
+      </div>
+      <label class="online-option"><input id="online" type="checkbox" checked><span><strong>Bei Bedarf online nachschlagen</strong>Wikipedia-Auszüge werden nur bei Bedarf zusätzlich in die lokale Erklärung eingebunden. Chatverlauf und Datei werden nicht übertragen.</span></label>
+      <div class="setup-footer"><span class="muted small">Ohne Zeitlimit · deine Fragen bleiben privat</span><button class="primary-button" id="start">Lokale KI herunterladen und starten <span aria-hidden="true">→</span></button></div>
+      <progress id="progress" class="progress" max="100" value="0" hidden></progress>
+      <div id="status" class="status" role="status" aria-live="polite">Prüfe WebGPU …</div>
+    </section>
+
+    <section class="lesson-area" id="lesson-area" aria-labelledby="lesson-title">
+      <div class="lesson-heading">
+        <div><div class="eyebrow">VISUELLE LERNHILFE</div><h2 id="lesson-title">Lernen mit Bildern und Beispielen</h2><p class="muted small" id="lesson-meta">Ein grafisches Beispiel zu linearen Funktionen</p></div>
+        <div class="level-chip"><span class="level-dot"></span> Schritt für Schritt</div>
+      </div>
+      <div class="lesson-card panel">
+        <div class="lesson-example-tag">✦ BEISPIELANSICHT</div>
+        <div class="content-kicker">FORMEL UND GRAFIK</div><h3>So wird eine Erklärung anschaulich</h3>
+        <p class="lesson-copy">Eine lineare Funktion beschreibt einen Zusammenhang zwischen zwei Größen. Die Gerade zeigt, wie sich der y-Wert verändert, wenn x größer wird. Dieses Beispiel zeigt die grafische Darstellung – deine Fragen beantwortet die lokale KI rechts.</p>
+        <div class="formula-card"><span class="formula-caption">DIE ALLGEMEINE FORM</span><div class="formula">y = m · x + b</div></div>
+        <div class="meaning-grid"><div class="meaning-card blue"><span class="math-letter">m</span><strong>Steigung</strong><p>Wie stark die Gerade steigt oder fällt.</p></div><div class="meaning-card pink"><span class="math-letter">b</span><strong>Startwert</strong><p>Wo die Gerade die y-Achse schneidet.</p></div></div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 520 320" class="function-chart" role="img" aria-labelledby="chart-title chart-desc">
+            <title id="chart-title">Graph der Beispiel-Funktion y gleich 2x plus 3</title><desc id="chart-desc">Eine ansteigende blaue Gerade. Sie schneidet die y-Achse bei 3 und steigt pro x-Schritt um 2.</desc>
+            <defs><pattern id="chart-grid" width="48" height="38" patternUnits="userSpaceOnUse"><path d="M48 0L0 0 0 38" fill="none" stroke="var(--chart-grid)" stroke-width="1"/></pattern></defs>
+            <rect x="46" y="16" width="448" height="266" fill="url(#chart-grid)"/><path d="M46 301H500 M94 16V301" stroke="var(--chart-axis)" stroke-width="2"/><path d="M46 282L382 16" stroke="#78AFFF" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="94" cy="244" r="6" fill="#F09BC5" stroke="var(--panel)" stroke-width="3"/><circle cx="142" cy="206" r="5" fill="#78AFFF"/><circle cx="190" cy="168" r="5" fill="#78AFFF"/><circle cx="238" cy="130" r="5" fill="#78AFFF"/>
+            <g fill="var(--chart-label)" font-size="12"><text x="88" y="318">0</text><text x="136" y="318">1</text><text x="184" y="318">2</text><text x="232" y="318">3</text><text x="280" y="318">4</text><text x="30" y="265">2</text><text x="30" y="227">4</text><text x="30" y="189">6</text><text x="30" y="151">8</text><text x="503" y="318">x</text><text x="102" y="16">y</text></g>
+            <text x="108" y="260" fill="#F09BC5" font-size="13" font-weight="700">Startwert 3</text><text x="255" y="103" fill="#78AFFF" font-size="13" font-weight="700">Steigung 2</text>
+          </svg>
+        </div>
+        <div class="meaning-grid"><div class="meaning-card pink"><strong>(0 | 3)</strong><p>Der Startpunkt auf der y-Achse.</p></div><div class="meaning-card blue"><strong>+2 pro Schritt</strong><p>Die Gerade steigt nach rechts.</p></div></div>
+        <div class="remember-box"><span class="remember-symbol">✦</span><p><strong>Merke:</strong> m beschreibt die Steigung. b ist der Startwert. So kannst du eine Formel mit dem Graphen verbinden.</p></div>
+      </div>
+    </section>
+
+    <section class="material-section panel" id="materials">
+      <div class="section-heading"><div><div class="eyebrow">DEINE QUELLEN</div><h2>Schulmaterial hinzufügen</h2></div><span class="subtle-icon">▤</span></div>
+      <p class="muted material-footnote">TXT- und MD-Dateien werden zuerst nur auf deinem Gerät eingelesen. Du entscheidest, ob die lokale KI den Text in ihrer Antwort berücksichtigen soll.</p>
+      <label class="upload-button" for="material">＋ Datei auswählen <span>TXT oder MD · bis 1 MB</span></label>
+      <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
+      <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
+    </section>
+    <p class="version-note">LernKompass V15.3 · WebLLM 0.2.89 · WebGPU</p>
+  </main>
+
+  <aside class="tutor-column" aria-label="KI-Erklärbereich">
+    <section class="tutor-card panel" id="tutor">
+      <div class="tutor-header"><div class="tutor-avatar">✦</div><div class="tutor-title-wrap"><h2>KI-Lernbegleiter</h2><span class="offline-label"><span class="status-dot"></span> Arbeitet direkt auf deinem Gerät</span></div></div>
+      <p class="muted tutor-intro">Stelle deine Frage. Du bekommst eine verständliche Erklärung mit kleinen Schritten und Beispielen.</p>
+      <div class="local-model-note"><strong>◈ Lokal und privat</strong>Dein Chat bleibt auf deinem iPad. Für eine optionale Recherche wird nur deine aktuelle Suchfrage an Wikipedia gesendet.</div>
+      <div class="suggestion-list"><span class="field-title">Beispielfragen</span><div class="suggestion">Was bedeutet die Steigung m?</div><div class="suggestion">Wie finde ich den Startwert b?</div><div class="suggestion">Zeige mir ein weiteres Beispiel.</div></div>
+      <div id="chat" class="tutor-chat" role="log" aria-live="polite"><div class="msg"><span class="who">LernKompass</span><div class="bubble">Hallo! Starte die lokale KI und stelle dann deine Frage. Ich erkläre dir das Thema in kleinen Schritten.</div></div></div>
+      <label class="field tutor-input"><span>Deine Frage</span><textarea id="question" rows="4" maxlength="3000" placeholder="Was möchtest du verstehen oder üben?"></textarea></label>
+      <div class="tutor-actions"><button class="primary-button" id="ask" disabled>KI fragen <span aria-hidden="true">→</span></button><button class="secondary-button" id="clear" type="button">Chat löschen</button></div>
+      <p class="micro-note">Tipp: Mit kurzen, konkreten Fragen klappt die Erklärung auf dem iPad am zuverlässigsten.</p>
+    </section>
+    <section class="privacy-card"><span>◈</span><div><strong>Dein Lernstand bleibt lokal</strong><p>Fragen, Chatverlauf und Schulmaterialien bleiben auf diesem Gerät. Nur die optionale Wikipedia-Suche nutzt das Internet.</p></div></section>
+  </aside>
+</div>
+
 <script type="module">
 const CDN='https://esm.run/@mlc-ai/web-llm@0.2.89', SMALL='Qwen3.5-0.8B-q4f16_1-MLC', MAC='Qwen3.5-4B-q4f16_1-MLC', MAC2='Qwen3.5-2B-q4f16_1-MLC';
 const $=id=>document.getElementById(id), ua=navigator.userAgent||'', ipad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), mac=/Macintosh|Mac OS X/i.test(ua)&&!ipad;
@@ -69,5 +214,5 @@ async function ask(){
  }finally{busy=false;$('ask').disabled=!engine}
 }
 $('start').addEventListener('click',start);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.2',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.3',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
