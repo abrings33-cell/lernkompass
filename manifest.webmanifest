@@ -1,20 +1,19 @@
 {
   "id": "./",
-  "name": "LernKompass",
+  "name": "LernKompass – lokale KI",
   "short_name": "LernKompass",
-  "description": "Ein übersichtlicher Lernbereich für iPhone, iPad und Mac.",
+  "description": "Lernbegleiter mit lokaler KI direkt auf deinem Gerät.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
-    "minimal-ui",
-    "browser"
+    "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#101114",
-  "theme_color": "#101114",
+  "background_color": "#101722",
+  "theme_color": "#101722",
   "categories": [
     "education",
     "productivity"
