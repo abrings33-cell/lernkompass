@@ -515,7 +515,8 @@ function parseQuiz(text){
  const q=raw.match(/(?:AUFGABE|FRAGE)\s*:\s*([\s\S]*?)(?=\n\s*A\s*[).:-]\s*)/i);
  const matches=[...raw.matchAll(/^\s*([ABC])\s*[).:-]\s*(.+?)\s*$/gim)];
  const correct=raw.match(/(?:RICHTIG|LÖSUNG)\s*:\s*([ABC])/i);
- const explanation=raw.match(/(?:ERKLÄRUNG|WARUM)\s*:\s*([\s\S]+?)(?=\n\s*(?:TIPP|HINWEIS)\s*:|$)/i);
+ const why=raw.match(/^WARUM\\s*:\\s*(.+)$/im);
+ const explanation=why||raw.match(/^ERKLÄRUNG\\s*:\\s*(.+)$/im);
  const hint=raw.match(/(?:TIPP|HINWEIS)\s*:\s*([^\n]+)/i);
  if(!q||matches.length!==3||!correct)return null;
  const options=matches.map(x=>({key:x[1].toUpperCase(),label:x[2].trim()}));
