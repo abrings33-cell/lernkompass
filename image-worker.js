@@ -73,7 +73,7 @@ async function loadAssets() {
     } catch {}
     if (!blob) {
       blob = await downloadBlob(url, expectedSize, (currentBytes) => {
-        const pct = Math.min(99, Math.floor((completedBytes + currentBytes) / TOTAL_BYTES * 100));
+        const pct = Math.min(65, Math.floor((completedBytes + currentBytes) / TOTAL_BYTES * 65));
         if (pct !== lastPercent) {
           progress('Lade Bildmodell: ' + Math.round((completedBytes + currentBytes) / 1048576) + ' von etwa ' + Math.round(TOTAL_BYTES / 1048576) + ' MB', pct, 'download');
           lastPercent = pct;
@@ -83,7 +83,7 @@ async function loadAssets() {
     }
     completedBytes += blob.size;
     files.set(path, blob);
-    const pct = Math.floor(completedBytes / TOTAL_BYTES * 100);
+    const pct = Math.floor(completedBytes / TOTAL_BYTES * 65);
     if (pct !== lastPercent) {
       progress('Modell-Dateien bereit: ' + Math.round(completedBytes / 1048576) + ' MB', pct, 'download');
       lastPercent = pct;
@@ -108,10 +108,29 @@ async function runModel(files, modelPath, inputs, outputName, expectedShape) {
       graphOptimizationLevel: 'all',
       externalData: [{ path: modelPath + '.data', data: files.get(modelPath + '.data') }]
     });
-    outputs = await session.run(inputs);
-    const output = outputs[outputName];
+    const inputNames = session.inputNames || Object.keys(inputs);
+    const feedNames = Object.keys(inputs);
+    const feeds = {};
+    for (const name of feedNames) {
+      if (inputNames.includes(name)) feeds[name] = inputs[name];
+    }
+    if (Object.keys(feeds).length !== inputNames.length) {
+      if (inputNames.length === 1 && feedNames.length === 1) {
+        feeds[inputNames[0]] = inputs[feedNames[0]];
+      } else {
+        throw new Error('Die Eingaben des Bildmodells passen nicht. Erwartet: ' + inputNames.join(', ') + '.');
+      }
+    }
+    outputs = await session.run(feeds);
+    const resolvedOutputName = Object.prototype.hasOwnProperty.call(outputs, outputName)
+      ? outputName
+      : session.outputNames && session.outputNames.length === 1
+        ? session.outputNames[0]
+        : outputName;
+    const output = outputs[resolvedOutputName];
     if (!output || output.dims.join(',') !== expectedShape.join(',')) {
-      throw new Error('Das Bildmodell hat ein unerwartetes Ausgabeformat geliefert.');
+      throw new Error('Das Bildmodell lieferte nicht das erwartete Format. Ausgabe: ' +
+        (output ? output.dims.join('×') : (session.outputNames || []).join(', ')) + '.');
     }
     const data = await output.getData();
     const floatValues = output.type === 'float16' && data instanceof Uint16Array
@@ -167,7 +186,7 @@ async function createPixels(prompt) {
   const models = loaded.manifest.models;
   const scheduler = loaded.manifest.scheduler;
 
-  progress('Verarbeite deine Bildbeschreibung', 82, 'generate');
+  progress('Verarbeite deine Bildbeschreibung', 72, 'generate');
   const tokenized = loaded.tokenizer([prompt], {
     padding: 'max_length',
     truncation: true,
@@ -178,7 +197,7 @@ async function createPixels(prompt) {
     input_ids: new Tensor('int32', inputIds, [1, 77])
   }, 'encoder_hidden_states', EMBEDDING_SHAPE);
 
-  progress('Erzeuge das Bild auf deiner GPU', 88, 'generate');
+  progress('Erzeuge das Bild auf deiner GPU', 84, 'generate');
   const initial = gaussianNoise(4 * 64 * 64).map((value) => value * scheduler.initNoiseSigma);
   const prediction = await runModel(files, models.unet, {
     sample: halfTensor(initial.map((value) => value * scheduler.modelInputScale), LATENT_SHAPE),
@@ -189,7 +208,7 @@ async function createPixels(prompt) {
     scheduler.sampleCoefficient * value + scheduler.outputCoefficient * prediction[index]
   );
 
-  progress('Wandle das Bild in Pixel um', 96, 'decode');
+  progress('Wandle das Bild in Pixel um', 94, 'decode');
   const decoded = await runModel(files, models.decoder, {
     latent: halfTensor(latent, LATENT_SHAPE)
   }, 'image', [1, 3, IMAGE_SIZE, IMAGE_SIZE]);
