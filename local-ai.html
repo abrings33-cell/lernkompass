@@ -428,7 +428,8 @@ async function ask(){
  busy=true;$('ask').disabled=true;$('begin-session').disabled=true;$('question').value='';$('answer-progress').hidden=false;$('answer-progress-text').textContent='Die lokale KI arbeitet an deiner Antwort …';add('user',q);
  try{
   let links=[],web='';
-  if(needWeb(q)){
+  const isWritingSubmission=/^(Bitte korrigiere meinen Text|Begleite mich beim Schreiben)/.test(q);
+  if(needWeb(q)&&!isWritingSubmission){
    $('answer-progress-text').textContent='Suche Quellen und bereite deine Erklärung vor …';say('Suche öffentliche Informationen bei Wikipedia …');
    try{
     links=(await wiki(($('subject').value+' '+$('topic').value+' '+q).slice(0,240))).slice(0,ipad?1:2);
@@ -438,7 +439,8 @@ async function ask(){
   const base='Fach: '+$('subject').value+'\nThema: '+$('topic').value+'\nFrage: '+(ipad?q.slice(0,700):q);
   const material=$('include-material').checked&&materialText?'\nSchulmaterial (lokal): '+materialText.slice(0,ipad?200:1600):'';
   const webText=web?'\nWikipedia-Auszug:\n'+web:'';
-  const userContent=ipad?(base+material+webText).slice(0,800):(base+material+webText).slice(0,6000);
+  const userLimit=ipad?(isWritingSubmission?1400:800):6000;
+  const userContent=(base+material+webText).slice(0,userLimit);
   const contextMessages=ipad?[]:history.slice(0,-1).slice(-2).map(x=>({...x,content:String(x.content||'').slice(0,700)}));
   const messages=[{role:'system',content:prompt()},...contextMessages,{role:'user',content:userContent}];
   $('answer-progress-text').textContent='Die lokale KI formuliert deine Antwort …';say('Die lokale KI erklärt …');
