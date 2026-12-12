@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.13"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.13">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.14"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.14">
 <style>
 /* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
 :root{--accent:#8db9ff}
@@ -96,13 +96,13 @@ a{color:inherit;text-decoration:none}
 @media(max-width:1120px){.app-layout{padding-top:0!important}}
 @media(max-width:760px){.app-layout{padding-top:0!important}}
 
-/* V15.13: Seitenleiste darf keine fast bildschirmhohe erste Grid-Zeile erzwingen. */
+/* V15.14: Seitenleiste darf keine fast bildschirmhohe erste Grid-Zeile erzwingen. */
 .sidebar{min-height:0!important;height:auto!important;align-self:start!important}
 .app-layout{grid-auto-rows:min-content}
 .main-content{display:grid!important;grid-column:2!important;grid-row:1!important;grid-template-columns:minmax(0,1fr);gap:22px;align-content:start;min-width:0}
 .main-content>*{grid-column:1!important;grid-row:auto!important;min-width:0;width:100%}
 .tutor-column{grid-column:2!important;grid-row:2!important;min-width:0;width:100%}
-/* V15.13: ruhige Bildkarten und interaktive Lernschritte. */
+/* V15.14: ruhige Bildkarten und interaktive Lernschritte. */
 .visual-paragraph{margin:0 0 10px;line-height:1.8}
 .visual-section-title{margin:15px 0 8px;padding:9px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:1rem;font-weight:800;line-height:1.45}
 .visual-step{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:11px;margin:10px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
@@ -138,6 +138,20 @@ a{color:inherit;text-decoration:none}
 @media(prefers-reduced-motion:reduce){
  .visual-step,.visual-flow-node,.learning-action,.quiz-choice{transition:none!important}
 }
+
+
+/* V15.14: interaktive Übungsformen und Schreibfelder. */
+.cloze-bubble,.writing-bubble{display:grid;gap:12px}
+.cloze-instruction,.writing-note{margin:0;line-height:1.6}
+.cloze-sentence{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:1.02rem;line-height:2}
+.cloze-input{display:inline-block;width:min(180px,55vw);min-height:44px;padding:8px 10px;border:2px solid var(--accent-strong);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;text-align:center}
+.cloze-check{justify-self:start}
+.writing-title{margin:0;font-size:1.05rem}
+.writing-draft{width:100%;min-height:140px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text);font:inherit;font-size:.95rem;line-height:1.65;resize:vertical}
+.writing-draft:focus,.cloze-input:focus{outline:3px solid color-mix(in srgb,var(--accent-strong) 35%,transparent);outline-offset:2px}
+.writing-submit{justify-self:start;max-width:100%;white-space:normal;text-align:center}
+.writing-feedback{margin:0;color:var(--warning);font-size:.82rem;line-height:1.5}
+@media(max-width:760px){.cloze-sentence{font-size:.96rem}.writing-draft{min-height:125px}}
 
 </style></head><body>
 <header class="topbar">
@@ -188,6 +202,15 @@ a{color:inherit;text-decoration:none}
         <label class="field"><span>Thema</span><input id="topic" type="text" value="Lineare Funktionen" maxlength="120" placeholder="Zum Beispiel: Lineare Funktionen"></label>
         <label class="field"><span>Quelle</span><select id="source"><option value="materials">Schulmaterialien</option><option value="web">Mit Internetquellen lernen</option><option value="both">Schulmaterial + Internetquellen</option></select></label>
         <label class="field"><span>Lernmodus</span><select id="mode"><option>Verstehen</option><option>Einprägen</option><option selected>Anwenden</option><option>Prüfen</option></select></label>
+        <label class="field"><span>Übungsform</span><select id="exercise-model">
+          <option value="free" selected>Erklären und frei lernen</option>
+          <option value="cloze">Lückentext</option>
+          <option value="choice">Ankreuzaufgabe</option>
+          <option value="guided-de">Anleitendes Schreiben · Deutsch</option>
+          <option value="guided-en">Anleitendes Schreiben · Englisch</option>
+          <option value="correct-de">Korrigierendes Schreiben · Deutsch</option>
+          <option value="correct-en">Korrigierendes Schreiben · Englisch</option>
+        </select></label>
       </div>
       <label class="online-option"><input id="online" type="checkbox" checked><span><strong>Bei Bedarf online nachschlagen</strong>Wikipedia-Auszüge werden nur bei Bedarf zusätzlich in die lokale Erklärung eingebunden. Chatverlauf und Datei werden nicht übertragen.</span></label>
       <div class="setup-footer">
@@ -208,7 +231,7 @@ a{color:inherit;text-decoration:none}
       <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
       <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
     </section>
-    <p class="version-note">LernKompass V15.13 · WebLLM 0.2.89 · WebGPU</p>
+    <p class="version-note">LernKompass V15.14 · WebLLM 0.2.89 · WebGPU</p>
   </main>
 
   <aside class="tutor-column" aria-label="KI-Erklärbereich">
@@ -294,6 +317,62 @@ function addInteractiveQuiz(quiz,links=[]){
  const safeText='Übungsfrage: '+quiz.question+'\n'+quiz.options.map(x=>x.key+') '+x.label).join('\n');
  history.push({role:'assistant',content:safeText});history=history.slice(-10);saveHistory();$('chat').scrollTop=$('chat').scrollHeight;
 }
+
+function parseCloze(text){
+ const raw=String(text||'');
+ const sentence=raw.match(/^LÜCKENTEXT\s*:\s*(.+)$/im);
+ const answer=raw.match(/^LÖSUNG\s*:\s*(.+)$/im);
+ const hint=raw.match(/^TIPP\s*:\s*(.+)$/im);
+ const explanation=raw.match(/^ERKLÄRUNG\s*:\s*(.+)$/im);
+ if(!sentence||!answer||!sentence[1].includes('___'))return null;
+ const parts=sentence[1].split('___');
+ if(parts.length!==2||!answer[1].trim())return null;
+ return{before:parts[0],after:parts[1],answer:answer[1].trim(),hint:hint?hint[1].trim():'Lies den Satz noch einmal genau.',explanation:explanation?explanation[1].trim():'Gut gemacht. Du hast das fehlende Wort gefunden.'};
+}
+const clozeStates=new WeakMap();
+function addInteractiveCloze(item,links=[]){
+ const box=document.createElement('div');box.className='msg assistant cloze-message';
+ const who=document.createElement('div');who.className='who';who.textContent='LernKompass · Lückentext';
+ const bubble=document.createElement('div');bubble.className='bubble cloze-bubble';
+ const instruction=document.createElement('p');instruction.className='cloze-instruction';instruction.textContent='Setze das fehlende Wort ein.';
+ const sentence=document.createElement('div');sentence.className='cloze-sentence';
+ const before=document.createElement('span');before.textContent=item.before;
+ const after=document.createElement('span');after.textContent=item.after;
+ const field=document.createElement('input');field.type='text';field.className='cloze-input';field.autocomplete='off';field.setAttribute('aria-label','Fehlendes Wort');field.placeholder='Wort eingeben';
+ sentence.append(before,field,after);
+ const check=document.createElement('button');check.type='button';check.className='primary-button cloze-check';check.textContent='Antwort prüfen';
+ const feedback=document.createElement('div');feedback.className='quiz-feedback';feedback.hidden=true;feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+ bubble.append(instruction,sentence,check,feedback);box.append(who,bubble);
+ if(links.length){const src=document.createElement('div');src.className='sources';links.forEach(x=>{const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title+' – Wikipedia';src.append(a)});box.append(src)}
+ $('chat').append(box);clozeStates.set(box,{...item,field,feedback,attempts:0,solved:false,check});
+ field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check.click()}});
+ const safeText='Lückentext: '+item.before+'___'+item.after;
+ history.push({role:'assistant',content:safeText});history=history.slice(-10);saveHistory();$('chat').scrollTop=$('chat').scrollHeight;
+}
+const writingStates=new WeakMap();
+function addWritingExercise(text,language,kind,topic=''){
+ const box=document.createElement('div');box.className='msg assistant writing-message';
+ const who=document.createElement('div');who.className='who';who.textContent=kind==='correct'?'LernKompass · Text korrigieren':'LernKompass · Schreibwerkstatt';
+ const bubble=document.createElement('div');bubble.className='bubble writing-bubble';
+ if(text)renderRichAnswer(bubble,text);
+ const title=document.createElement('h3');title.className='writing-title';title.textContent=kind==='correct'?'Dein Text zum Korrigieren':'Dein eigener Text';
+ const note=document.createElement('p');note.className='writing-note';
+ note.textContent=kind==='correct'
+  ?'Schreibe oder füge deinen Text hier ein. Die KI zeigt dir danach eine verbesserte Fassung und erklärt wichtige Änderungen.'
+  :'Schreibe deinen eigenen Text. Du kannst die Hilfen aus der Aufgabe benutzen. Danach bekommst du eine kleine Rückmeldung.';
+ const field=document.createElement('textarea');field.className='writing-draft';field.rows=5;field.maxLength=ipad?600:2400;
+ field.placeholder=language==='English'?'Write your text here …':'Schreibe deinen Text hier …';
+ field.setAttribute('aria-label',language==='English'?'Your English text':'Dein deutscher Text');
+ const submit=document.createElement('button');submit.type='button';submit.className='primary-button writing-submit';submit.dataset.writingSubmit='true';
+ submit.textContent=kind==='correct'?'Text korrigieren':'Text ansehen und weiterhelfen';
+ const feedback=document.createElement('p');feedback.className='writing-feedback';feedback.hidden=true;feedback.setAttribute('role','status');
+ bubble.append(title,note,field,submit,feedback);box.append(who,bubble);
+ if(kind==='guided')appendLearningActions(box);
+ $('chat').append(box);
+ writingStates.set(box,{language,kind,topic,field,submit,feedback,sending:false});
+ history.push({role:'assistant',content:(kind==='correct'?'Text zum Korrigieren':'Schreibaufgabe')+' · '+language+(topic?' · '+topic:'')});history=history.slice(-10);saveHistory();$('chat').scrollTop=$('chat').scrollHeight;
+}
+
 function restore(){try{const a=JSON.parse(localStorage.getItem('lernkompass-v15-chat')||'[]');if(Array.isArray(a)&&a.length){history=[];$('chat').replaceChildren();a.slice(-10).forEach(x=>{if(x&&['user','assistant'].includes(x.role)&&typeof x.content==='string')add(x.role==='user'?'user':'assistant',x.content)})}}catch{}}
 async function start(){if(engine||busy)return;busy=true;$('start').disabled=true;$('start').textContent='KI wird geladen …';try{if(!isSecureContext)throw Error('Die lokale KI benötigt HTTPS. Öffne LernKompass über GitHub Pages.');if(!navigator.gpu)throw Error('WebGPU fehlt. Bitte die Seite in aktuellem Safari öffnen und iPadOS aktualisieren.');const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw Error('Safari hat keinen nutzbaren GPU-Adapter gefunden.');$('progress').hidden=false;say('Lade WebLLM …');const w=await import(CDN);const candidates=mac?[MAC,MAC2]:[SMALL];let last=null;for(let i=0;i<candidates.length;i++){try{const source="import { WebWorkerMLCEngineHandler } from 'https://esm.run/@mlc-ai/web-llm@0.2.89'; const h=new WebWorkerMLCEngineHandler(); self.onmessage=e=>h.onmessage(e);";const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url,{type:'module',name:'lernkompass-webllm'});engine=await w.CreateWebWorkerMLCEngine(worker,candidates[i],{appConfig:w.prebuiltAppConfig,logLevel:'WARN',initProgressCallback:r=>{const p=Number.isFinite(r?.progress)?r.progress*100:0;$('progress').value=p;say((r?.text||'Modell wird geladen …')+' · '+Math.round(p)+'%')}} ,{context_window_size:mac?2048:1024});await engine.chat.completions.create({messages:[{role:'user',content:'Antworte nur: bereit'}],temperature:0,max_tokens:5,stream:false,extra_body:{enable_thinking:false}});break}catch(e){last=e;try{worker?.terminate()}catch{}worker=null;engine=null;if(i===0&&candidates.length>1)say('Das größere Modell passt nicht. Versuche das kleinere …')}}if(!engine)throw last||Error('Modell konnte nicht gestartet werden.');$('progress').hidden=true;say('Lokale KI ist bereit.');$('start').textContent='Lokale KI ist bereit';$('begin-session').disabled=false;$('ask').disabled=false}catch(e){say('KI-Start fehlgeschlagen: '+(e?.message||e),true);$('begin-session').disabled=true;$('start').disabled=false;$('start').textContent='Erneut versuchen'}finally{busy=false}}
 function needWeb(q){return $('online').checked&&($('source').value==='web'||$('source').value==='both'||/\b(aktuell|heute|gestern|derzeit|momentan|neueste|recherch|internet|online|quelle|quellen|beleg|belege)\b/i.test(q))}
@@ -314,7 +393,32 @@ function beginSession(){
  const materialNote=$('include-material').checked&&materialText
   ?' Beziehe den freigegebenen Schulmaterialtext ein.'
   :' Wenn kein Schulmaterial freigegeben wurde, frage bei Bedarf danach.';
- $('question').value='Starte jetzt meine Lernsession. Erkläre mir '+topic+' in kleinen, verständlichen Schritten. Beginne mit einer kurzen Einführung und einem einfachen, passenden Beispiel. Lass mich danach mit einer kleinen Aufgabe selbst mitarbeiten. '+sourceNote+materialNote;
+ const selected=$('exercise-model').value;
+ const writingLanguage=selected.endsWith('-en')?'English':'Deutsch';
+ if(selected==='correct-de'||selected==='correct-en'){
+  add('assistant','Gib deinen Text in das Feld ein. Die KI korrigiert ihn anschließend und erklärt die wichtigsten Änderungen in kleinen Schritten.',[],{actions:false});
+  addWritingExercise('',writingLanguage,'correct',topic);
+  return;
+ }
+ let instruction='';
+ if(selected==='cloze'){
+  responseMode='cloze';
+  const language=$('subject').value==='Englisch'?'English':'Deutsch';
+  instruction='Erstelle genau EINEN kurzen Lückentext zum Thema '+topic+' in '+language+'. Setze genau eine Lücke mit drei Unterstrichen (___). Gib ausschließlich dieses Format aus: LÜCKENTEXT: Satz mit ___ an der passenden Stelle. Neue Zeile: LÖSUNG: fehlendes Wort. Neue Zeile: TIPP: kurzer Hinweis ohne die Lösung zu verraten. Neue Zeile: ERKLÄRUNG: ein einfacher Lösungssatz. Die Lücke muss eindeutig lösbar sein.';
+ }else if(selected==='choice'){
+  responseMode='quiz';
+  instruction='Erstelle genau EINE einfache Ankreuzaufgabe zum Thema '+topic+'. Gib ausschließlich dieses Format aus: AUFGABE: kurze eindeutige Frage. Neue Zeile: A) Antwort. Neue Zeile: B) Antwort. Neue Zeile: C) Antwort. Neue Zeile: RICHTIG: A (oder B oder C). Neue Zeile: ERKLÄRUNG: kurze Begründung. Es gibt genau eine richtige Antwort. Keine Trickfrage.';
+ }else if(selected==='guided-de'){
+  responseMode='writing-guided';
+  instruction='Erstelle eine kleine angeleitete Schreibaufgabe auf Deutsch zum Thema '+topic+'. Erkläre den Schreibauftrag in einfacher Sprache. Gib ein klares Ziel, höchstens drei nummerierte Schritte und zwei Satzanfänge als Hilfe. Schreibe keinen fertigen Mustertext. Lass mich selbst schreiben.';
+ }else if(selected==='guided-en'){
+  responseMode='writing-guided';
+  instruction='Erstelle eine kleine angeleitete Schreibaufgabe auf Englisch zum Thema '+topic+'. Erkläre den Auftrag kurz auf Deutsch. Gib ein klares Ziel, höchstens drei nummerierte Schritte und zwei einfache englische sentence starters. Schreibe keinen fertigen Mustertext. Lass mich selbst auf Englisch schreiben.';
+ }else{
+  responseMode='normal';
+  instruction='Erkläre mir '+topic+' in kleinen, verständlichen Schritten. Beginne mit einer kurzen Einführung und einem einfachen Beispiel. Lass mich danach mit einer kleinen Aufgabe selbst mitarbeiten.';
+ }
+ $('question').value='Starte meine Lernsession. Fach: '+$('subject').value+'. Thema: '+topic+'. '+instruction+' '+sourceNote+materialNote;
  ask();
 }
 async function ask(){
@@ -344,6 +448,12 @@ async function ask(){
    const quiz=parseQuiz(answer);
    if(quiz)addInteractiveQuiz(quiz,links);
    else add('assistant','Die KI hat die Aufgabe diesmal nicht im passenden Auswahlformat erstellt. Hier ist ihre Antwort:\n\n'+answer,links);
+  }else if(modeForResponse==='cloze'){
+   const item=parseCloze(answer);
+   if(item)addInteractiveCloze(item,links);
+   else add('assistant','Der Lückentext konnte nicht als Eingabe-Aufgabe aufgebaut werden. Hier ist die Antwort der KI:\n\n'+answer,links);
+  }else if(modeForResponse==='writing-guided'){
+   addWritingExercise(answer,$('exercise-model').value.endsWith('-en')?'English':'Deutsch','guided',$('topic').value);
   }else add('assistant',answer,links);
   say('Antwort fertig · lokal auf deinem Gerät erzeugt.');
  }catch(e){
@@ -392,10 +502,46 @@ $('chat').addEventListener('click',e=>{
   state.feedback.textContent=(correct?'Richtig. ':'Noch nicht. Richtig ist '+state.correct+'. ')+state.explanation;
   appendLearningActions(box,true);$('chat').scrollTop=$('chat').scrollHeight;return;
  }
+ const clozeCheck=e.target.closest('.cloze-check');
+ if(clozeCheck){
+  const card=clozeCheck.closest('.cloze-message');const state=card&&clozeStates.get(card);
+  if(!state||state.solved)return;
+  const normalize=x=>String(x||'').trim().toLocaleLowerCase().replace(/[.!?,;:]+$/,'');
+  state.attempts++;
+  if(normalize(state.field.value)===normalize(state.answer)){
+   state.solved=true;state.field.disabled=true;state.check.disabled=true;
+   state.feedback.hidden=false;state.feedback.className='quiz-feedback success';state.feedback.textContent='Richtig! '+state.explanation;
+   appendLearningActions(card,true);
+  }else if(state.attempts>=3){
+   state.solved=true;state.field.disabled=true;state.check.disabled=true;
+   state.feedback.hidden=false;state.feedback.className='quiz-feedback retry';state.feedback.textContent='Die richtige Lösung ist: '+state.answer+'. '+state.explanation;
+   appendLearningActions(card,true);
+  }else{
+   state.feedback.hidden=false;state.feedback.className='quiz-feedback retry';state.feedback.textContent='Noch nicht ganz. Tipp: '+state.hint+' Du kannst es noch einmal versuchen.';
+   state.field.focus();
+  }
+  return;
+ }
+ const writingSubmit=e.target.closest('[data-writing-submit]');
+ if(writingSubmit){
+  const card=writingSubmit.closest('.writing-message');const state=card&&writingStates.get(card);
+  if(!state||state.sending)return;
+  const draft=state.field.value.trim();
+  if(!draft){state.feedback.hidden=false;state.feedback.textContent=state.language==='English'?'Please write your text first.':'Bitte schreibe zuerst deinen Text.';state.field.focus();return}
+  state.sending=true;state.submit.disabled=true;
+  const safeDraft=draft.slice(0,ipad?600:2400);
+  if(state.kind==='correct'){
+   $('question').value='Bitte korrigiere meinen Text auf '+state.language+'. Thema: '+state.topic+'. Zeige zuerst eine verbesserte Fassung. Erkläre danach höchstens drei wichtige Änderungen in einfachem Deutsch. Nenne jeweils kurz: vorher → nachher → warum. Behalte meine Aussage und meinen Stil bei. Schreibe nicht unnötig viel. Mein Text:\\n'+safeDraft;
+  }else{
+   $('question').value='Begleite mich beim Schreiben auf '+state.language+'. Thema: '+state.topic+'. Mein Entwurf:\\n'+safeDraft+'\\nGib zuerst eine kurze freundliche Rückmeldung. Zeige höchstens zwei konkrete Verbesserungen und erkläre sie in einfacher Sprache. Schreibe den Text nicht komplett für mich um. Gib mir danach genau einen nächsten kleinen Schreibschritt.';
+  }
+  state.feedback.hidden=true;ask();
+  return;
+ }
  const action=e.target.closest('[data-learning-action]');
  if(action)runLearningAction(action.dataset.learningAction);
 });
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.13',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.14',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
