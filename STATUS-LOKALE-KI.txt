@@ -1,0 +1,20 @@
+LERNKOMPASS V15 – PRÜFSTATUS
+
+IMPLEMENTIERT
+- Lokale WebLLM-Engine 0.2.89 über WebGPU.
+- iPad/iPhone: Qwen 3.5 0.8B; Mac: Qwen 3.5 4B mit 2B-Fallback.
+- Chat und Schulmaterialien werden lokal verarbeitet.
+- Optionale Wikipedia-Recherche; keine Übertragung von Chatverlauf oder Dateien.
+- PWA-Manifest und Service Worker.
+- Alte Cloudflare-KI-Dateien und der bisherige Server-Worker wurden entfernt.
+
+CODEPRÜFUNGEN
+- JavaScript-Modul syntaktisch geprüft.
+- Modell-IDs mit WebLLM-Katalog 0.2.89 abgeglichen.
+- Chatverlauf-Prompt-Duplikat korrigiert.
+- Offline-Navigation im Service Worker korrigiert.
+
+NOCH NICHT BESTÄTIGT
+- Echter Modellstart in Safari auf einem physischen iPad.
+- Reale Leistung und Speichernutzung auf iPad/iPhone/Mac.
+- Vollständige Offline-Nutzung, falls Safari Modell-Cache-Daten entfernt.
