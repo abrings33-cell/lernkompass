@@ -1,7 +1,7 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10A9D2"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=16.0"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=16.0">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1118"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=16.1"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=16.1">
 <style>
 /* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
-:root{color-scheme:light;--bg:#edfaff;--surface:#fff;--surface-2:#e0f6ff;--surface-3:#c9edfb;--text:#12364a;--muted:#527286;--muted-2:#718fa0;--line:#b9e3f1;--accent:#13a9d2;--accent-strong:#087eae;--accent-bg:#d9f5ff;--green:#14865f;--green-bg:#ddf8eb;--warning:#b8751c}
+:root{color-scheme:dark;--bg:#0c1118;--surface:#131c28;--surface-2:#1b2938;--surface-3:#24364a;--text:#edf6ff;--muted:#b3c5d5;--muted-2:#8aa0b4;--line:#32475b;--accent:#65d8ff;--accent-strong:#00a7d8;--accent-bg:#16394a;--green:#62d99e;--green-bg:#153b31;--warning:#ffcf70}
 body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 a{color:inherit;text-decoration:none}
 .topbar-actions{gap:14px}
@@ -245,6 +245,78 @@ body{background:radial-gradient(circle at 8% 12%,#d9f6ff 0,transparent 28%),radi
 .app-footer{background:#fff;border-top:1px solid #c8e8f2}
 @media(max-width:600px){.learning-journey-step{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:7px 3px;font-size:.57rem}.learning-board{padding:13px}.learning-board-node{min-height:96px}.quiz-bubble{padding:14px}.quiz-choice{min-height:58px;font-size:.87rem}}
 @media(prefers-reduced-motion:reduce){.learning-board-node,.quiz-choice,.primary-button{transition:none!important}}
+
+/* V16.1: dauerhaft dunkles Farbschema mit klaren, bunten Lernkarten. */
+body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radial-gradient(circle at 92% 18%,#282044 0,transparent 26%),#0c1118;color:var(--text)}
+.topbar{background:rgba(12,17,24,.92);border-bottom:1px solid #2a4053;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.setup-card,.material-section,.tutor-card,.privacy-card{border:1px solid #2c4358;box-shadow:0 14px 36px rgba(0,0,0,.25)}
+.setup-card,.material-section,.privacy-card{background:#131c28}
+.tutor-card{background:linear-gradient(155deg,#172535 0%,#142a3a 62%,#18253b 100%)}
+.tutor-avatar{background:linear-gradient(145deg,#11b5df,#087eb2);color:white;box-shadow:0 7px 18px rgba(8,126,174,.3)}
+.primary-button{background:linear-gradient(100deg,#10a9d2,#087eb4);color:#fff;box-shadow:0 5px 16px rgba(0,167,216,.22);border:0}
+.secondary-button{background:#1b2938;border:1px solid #3b566e;color:#d9effb}
+.field select,.field input,.field textarea,.tutor-input textarea{background:#0e1722;border:1px solid #354c60;color:#edf6ff;border-radius:13px;color-scheme:dark}
+.field select option{background:#131c28;color:#edf6ff}
+.field input::placeholder,.field textarea::placeholder,.writing-draft::placeholder,.cloze-input::placeholder{color:#8aa0b4;opacity:1}
+.online-option,.local-model-note{background:#142c3c;border-color:#2d6177;color:#d8eaf4;border-radius:16px}
+.local-model-note strong{color:#71ddff}
+.answer-loading{background:#342b18;border:1px solid #80652c;border-radius:16px;color:#ffe0a0;padding:13px}
+.answer-progress-track{background:#4b3b20;border-radius:20px}
+.answer-progress-bar{background:linear-gradient(90deg,#12b2d8,#ffca3c,#12b2d8)}
+.learning-board{padding:18px;border:1px solid #2d5063;border-radius:22px;background:linear-gradient(140deg,#142c3d,#172434 52%,#28233a);box-shadow:inset 0 0 0 1px rgba(101,216,255,.06)}
+.learning-board-top strong{color:#eaf8ff;font-size:.95rem;letter-spacing:.07em}
+.learning-board-top span{background:#4a3b1b;color:#ffe28a}
+.learning-journey-step{background:#1a2938;color:#b8cbd8}
+.learning-journey-step b{background:#27485d;color:#a9ebff}
+.learning-journey-step.active{background:#087eae;color:#fff}
+.learning-journey-step.active b{background:#ffe27a;color:#654900}
+.learning-board-node{border:1px solid #496074;color:#f2f8fc;box-shadow:0 6px 14px rgba(0,0,0,.22)}
+.learning-board-card:nth-of-type(4n+1) .learning-board-node{background:#18384b}
+.learning-board-card:nth-of-type(4n+2) .learning-board-node{background:#40331e}
+.learning-board-card:nth-of-type(4n+3) .learning-board-node{background:#322b4d}
+.learning-board-card:nth-of-type(4n+4) .learning-board-node{background:#183b32}
+.learning-board-node[aria-expanded="true"]{border:2px solid #36c7ed;background:#16445a}
+.learning-board-node strong{color:#f3f8fc}
+.learning-board-hint{color:#b0c5d3}
+.learning-board-number{background:#5a471d;color:#ffe28a}
+.learning-board-illustration{background:rgba(8,17,28,.55);border:1px solid rgba(255,255,255,.12)}
+.learning-board-detail{background:#101a25;border:1px solid #3a566b;color:#dcebf5}
+.learning-board-ask{background:#087eae;color:#fff;border:0}
+.learning-board-help{color:#a7bfce}
+.visual-graph{background:#101a25;border:1px solid #3a566b}
+.visual-graph-heading{color:#d9eff9}
+.graph-grid{stroke:#30465a}.graph-axis{stroke:#b9d1df}.graph-label{fill:#b5c8d6}
+.graph-function{stroke:#4ed8ff}.graph-point{fill:#ffcf70}
+.quiz-bubble{background:linear-gradient(145deg,#332b1b,#1a2531 78%);border:1px solid #80652c;border-radius:22px;box-shadow:0 10px 24px rgba(0,0,0,.27)}
+.quiz-ribbon{color:#ffe49a}
+.quiz-ribbon>span:first-child{background:#6b531c;color:#fff0b0}
+.quiz-tries{background:#17384b;color:#9be9ff}
+.quiz-instruction{color:#b8cad7}
+.quiz-question{color:#fff2cf}
+.quiz-choice{border:2px solid #43566a;color:#f1f7fc;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.quiz-choice:nth-child(3n+1){background:#17384b}
+.quiz-choice:nth-child(3n+2){background:#40331e}
+.quiz-choice:nth-child(3n+3){background:#322b4d}
+.quiz-choice-key{background:#0d1925;color:#8ee4ff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.quiz-choice.correct{background:#153b31;border-color:#4ac68c;color:#c5ffe1}
+.quiz-choice.wrong{background:#44251f;border-color:#e48a53;color:#ffe0c9}
+.quiz-feedback.success{background:#153b31;color:#c5ffe1}
+.quiz-feedback.retry{background:#26303c;border:1px solid #506277;color:#f3e7c9}
+.learning-action{background:#17384b;border:1px solid #35617a;color:#a6eaff}
+.learning-action:hover{background:#20516a}
+.writing-draft{background:#0e1722;border-color:#354c60;color:#edf6ff}
+.cloze-input{background:#0e1722;border-color:#4bcaeb;color:#edf6ff}
+.sources a{color:#7edcff}
+.app-footer{background:#0e1722;border-top:1px solid #2a4053;color:#92a9ba}
+.privacy-card strong{color:#edf6ff}
+@media(max-width:600px){
+ .learning-board{padding:13px}
+ .learning-board-node{min-height:96px}
+ .quiz-bubble{padding:14px}
+ .quiz-choice{min-height:58px;font-size:.87rem}
+}
+@media(prefers-reduced-motion:reduce){.learning-board-node,.quiz-choice,.primary-button{transition:none!important}}
+
 </style></head><body>
 <header class="topbar">
   <a class="brand" href="#session" aria-label="LernKompass Startseite">
@@ -342,7 +414,7 @@ body{background:radial-gradient(circle at 8% 12%,#d9f6ff 0,transparent 28%),radi
     <section class="privacy-card"><span>◈</span><div><strong>Dein Lernstand bleibt lokal</strong><p>Fragen, Chatverlauf und Schulmaterialien bleiben auf diesem Gerät. Nur die optionale Wikipedia-Suche nutzt das Internet.</p></div></section>
   </aside>
 </div>
-<footer class="app-footer">LernKompass · Version 16.0 · Interaktiv lernen · lokal</footer>
+<footer class="app-footer">LernKompass · Version 16.1 · Dark Mode · Interaktiv lernen</footer>
 
 <script type="module">
 const CDN='https://esm.run/@mlc-ai/web-llm@0.2.89', SMALL='Qwen3.5-0.8B-q4f16_1-MLC', MAC='Qwen3.5-4B-q4f16_1-MLC', MAC2='Qwen3.5-2B-q4f16_1-MLC';
@@ -821,5 +893,5 @@ $('chat').addEventListener('click',e=>{
 });
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16.0',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16.1',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
