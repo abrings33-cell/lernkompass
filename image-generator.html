@@ -68,6 +68,7 @@
         <div><strong>Direkt auf deinem Gerät:</strong> Die Bildbeschreibung wird nicht an einen KI-Server gesendet. Nur Modell- und Programmdateien werden geladen; die Berechnung läuft über deine GPU.</div>
         <div><strong>Erster Start:</strong> Etwa 400 MB Modelldateien werden einmalig geladen und im Browser zwischengespeichert. Safari kann Daten bei Speichermangel später wieder entfernen.</div>
         <div><strong>Modell:</strong> <a class="model-link" href="https://huggingface.co/utkucoban/NanoDiffuser" target="_blank" rel="noopener">NanoDiffuser · OpenRAIL++</a>. Die Bildgenerierung benötigt WebGPU mit shader-f16.</div>
+        <div><strong>Browser-Kompatibilität:</strong> WebGPU in Safari allein garantiert noch keine Unterstützung durch ONNX Runtime Web. Die aktuelle Kompatibilitätstabelle führt Chrome/Edge auf macOS als WebGPU-Plattform, Safari für macOS und iPadOS jedoch nicht. Auf iPad/iPhone bleibt die Bildgenerierung deshalb experimentell.</div>
         <div><strong>Hinweis:</strong> Das ist ein kleines Ein-Schritt-Modell. Die Bilder sind echte KI-Erzeugnisse, aber nicht so präzise wie Bilder aus großen Bildmodellen.</div>
       </div>
     </section>
@@ -118,7 +119,16 @@
       if (typeof Float16Array !== 'function') throw new Error('Dieser Browser unterstützt die erforderliche 16-Bit-Verarbeitung nicht.');
       supported = true;
       $('generate').disabled = false;
-      setStatus('GPU bereit. Beim ersten Bild werden etwa 400 MB Modelldateien geladen.', false);
+      const ua = navigator.userAgent || '';
+      const iosDevice = /iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const safariBrowser = /Safari/i.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)/i.test(ua);
+      const supportNote = iosDevice
+        ? 'GPU bereit. Hinweis: ONNX Runtime Web listet iPad-/iPhone-Safari derzeit nicht als unterstützte WebGPU-Plattform. Der Versuch bleibt experimentell und kann fehlschlagen.'
+        : safariBrowser
+          ? 'GPU bereit. Hinweis: ONNX Runtime Web listet Safari derzeit nicht als unterstützte WebGPU-Plattform. Auf dem Mac sind aktuelle Chrome-/Edge-Versionen der dokumentierte WebGPU-Testweg.'
+          : 'GPU bereit. Beim ersten Bild werden etwa 400 MB Modelldateien geladen.';
+      setStatus(supportNote, false);
     }
     function createWorker() {
       if (worker) return worker;
