@@ -437,7 +437,8 @@ async function ask(){
     web=links.map(x=>'Quelle '+x.title+': '+x.extract.slice(0,ipad?260:700)).join('\n\n');
    }catch(e){say('Online-Suche nicht möglich. Die KI antwortet ohne Webquellen.')}
   }
-  const base='Fach: '+$('subject').value+'\nThema: '+$('topic').value+'\nFrage: '+(ipad?q.slice(0,700):q);
+  const questionLimit=ipad?(isWritingSubmission?1200:700):q.length;
+  const base='Fach: '+$('subject').value+'\nThema: '+$('topic').value+'\nFrage: '+q.slice(0,questionLimit);
   const material=$('include-material').checked&&materialText?'\nSchulmaterial (lokal): '+materialText.slice(0,ipad?200:1600):'';
   const webText=web?'\nWikipedia-Auszug:\n'+web:'';
   const userLimit=ipad?(isWritingSubmission?1400:800):6000;
