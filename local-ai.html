@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.3"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.3">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.4"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.3">
 <style>
 /* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
 :root{--accent:#8db9ff}
@@ -23,6 +23,13 @@ a{color:inherit;text-decoration:none}
 .chart-wrap{margin-top:16px}
 .tutor-card{align-content:start}
 .tutor-intro{font-size:.8rem;line-height:1.55}
+.answer-loading{display:grid;gap:8px;padding:12px 13px;background:var(--accent-bg);border:1px solid color-mix(in srgb,var(--accent-strong) 35%,var(--line));border-radius:12px;color:var(--accent);font-size:.76rem;font-weight:650}
+.answer-loading[hidden]{display:none!important}
+.answer-progress-track{height:7px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.answer-progress-bar{height:100%;width:34%;border-radius:inherit;background:var(--accent-strong);animation:answer-progress-move 1.15s ease-in-out infinite alternate}
+@keyframes answer-progress-move{from{transform:translateX(-8%)}to{transform:translateX(205%)}}
+@media(prefers-reduced-motion:reduce){.answer-progress-bar{animation:none;width:100%;opacity:.65}}
+
 .local-model-note{padding:10px 11px;background:var(--green-bg);color:var(--green);border-radius:11px;font-size:.72rem;line-height:1.45}
 .local-model-note strong{display:block;margin-bottom:2px}
 .tutor-chat{max-height:430px;overflow:auto;overscroll-behavior:contain;padding:4px 2px;display:grid;gap:12px}
@@ -71,7 +78,6 @@ a{color:inherit;text-decoration:none}
   <aside class="sidebar" aria-label="Lernübersicht">
     <div class="sidebar-label">LERNEN</div>
     <a class="nav-item active" href="#session"><span class="nav-icon">▦</span><span>Mein Lernbereich</span></a>
-    <a class="nav-item" href="#lesson-area"><span class="nav-icon">◇</span><span>Visuelle Erklärung</span></a>
     <a class="nav-item" href="#materials"><span class="nav-icon">▤</span><span>Schulmaterialien</span></a>
     <a class="nav-item" href="#tutor"><span class="nav-icon">✦</span><span>KI-Lernbegleiter</span></a>
     <div class="sidebar-divider"></div>
@@ -111,32 +117,6 @@ a{color:inherit;text-decoration:none}
       <div id="status" class="status" role="status" aria-live="polite">Prüfe WebGPU …</div>
     </section>
 
-    <section class="lesson-area" id="lesson-area" aria-labelledby="lesson-title">
-      <div class="lesson-heading">
-        <div><div class="eyebrow">VISUELLE LERNHILFE</div><h2 id="lesson-title">Lernen mit Bildern und Beispielen</h2><p class="muted small" id="lesson-meta">Ein grafisches Beispiel zu linearen Funktionen</p></div>
-        <div class="level-chip"><span class="level-dot"></span> Schritt für Schritt</div>
-      </div>
-      <div class="lesson-card panel">
-        <div class="lesson-example-tag">✦ BEISPIELANSICHT</div>
-        <div class="content-kicker">FORMEL UND GRAFIK</div><h3>So wird eine Erklärung anschaulich</h3>
-        <p class="lesson-copy">Eine lineare Funktion beschreibt einen Zusammenhang zwischen zwei Größen. Die Gerade zeigt, wie sich der y-Wert verändert, wenn x größer wird. Dieses Beispiel zeigt die grafische Darstellung – deine Fragen beantwortet die lokale KI rechts.</p>
-        <div class="formula-card"><span class="formula-caption">DIE ALLGEMEINE FORM</span><div class="formula">y = m · x + b</div></div>
-        <div class="meaning-grid"><div class="meaning-card blue"><span class="math-letter">m</span><strong>Steigung</strong><p>Wie stark die Gerade steigt oder fällt.</p></div><div class="meaning-card pink"><span class="math-letter">b</span><strong>Startwert</strong><p>Wo die Gerade die y-Achse schneidet.</p></div></div>
-        <div class="chart-wrap">
-          <svg viewBox="0 0 520 320" class="function-chart" role="img" aria-labelledby="chart-title chart-desc">
-            <title id="chart-title">Graph der Beispiel-Funktion y gleich 2x plus 3</title><desc id="chart-desc">Eine ansteigende blaue Gerade. Sie schneidet die y-Achse bei 3 und steigt pro x-Schritt um 2.</desc>
-            <defs><pattern id="chart-grid" width="48" height="38" patternUnits="userSpaceOnUse"><path d="M48 0L0 0 0 38" fill="none" stroke="var(--chart-grid)" stroke-width="1"/></pattern></defs>
-            <rect x="46" y="16" width="448" height="266" fill="url(#chart-grid)"/><path d="M46 301H500 M94 16V301" stroke="var(--chart-axis)" stroke-width="2"/><path d="M46 282L382 16" stroke="#78AFFF" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="94" cy="244" r="6" fill="#F09BC5" stroke="var(--panel)" stroke-width="3"/><circle cx="142" cy="206" r="5" fill="#78AFFF"/><circle cx="190" cy="168" r="5" fill="#78AFFF"/><circle cx="238" cy="130" r="5" fill="#78AFFF"/>
-            <g fill="var(--chart-label)" font-size="12"><text x="88" y="318">0</text><text x="136" y="318">1</text><text x="184" y="318">2</text><text x="232" y="318">3</text><text x="280" y="318">4</text><text x="30" y="265">2</text><text x="30" y="227">4</text><text x="30" y="189">6</text><text x="30" y="151">8</text><text x="503" y="318">x</text><text x="102" y="16">y</text></g>
-            <text x="108" y="260" fill="#F09BC5" font-size="13" font-weight="700">Startwert 3</text><text x="255" y="103" fill="#78AFFF" font-size="13" font-weight="700">Steigung 2</text>
-          </svg>
-        </div>
-        <div class="meaning-grid"><div class="meaning-card pink"><strong>(0 | 3)</strong><p>Der Startpunkt auf der y-Achse.</p></div><div class="meaning-card blue"><strong>+2 pro Schritt</strong><p>Die Gerade steigt nach rechts.</p></div></div>
-        <div class="remember-box"><span class="remember-symbol">✦</span><p><strong>Merke:</strong> m beschreibt die Steigung. b ist der Startwert. So kannst du eine Formel mit dem Graphen verbinden.</p></div>
-      </div>
-    </section>
-
     <section class="material-section panel" id="materials">
       <div class="section-heading"><div><div class="eyebrow">DEINE QUELLEN</div><h2>Schulmaterial hinzufügen</h2></div><span class="subtle-icon">▤</span></div>
       <p class="muted material-footnote">TXT- und MD-Dateien werden zuerst nur auf deinem Gerät eingelesen. Du entscheidest, ob die lokale KI den Text in ihrer Antwort berücksichtigen soll.</p>
@@ -144,7 +124,7 @@ a{color:inherit;text-decoration:none}
       <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
       <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
     </section>
-    <p class="version-note">LernKompass V15.3 · WebLLM 0.2.89 · WebGPU</p>
+    <p class="version-note">LernKompass V15.4 · WebLLM 0.2.89 · WebGPU</p>
   </main>
 
   <aside class="tutor-column" aria-label="KI-Erklärbereich">
@@ -152,7 +132,10 @@ a{color:inherit;text-decoration:none}
       <div class="tutor-header"><div class="tutor-avatar">✦</div><div class="tutor-title-wrap"><h2>KI-Lernbegleiter</h2><span class="offline-label"><span class="status-dot"></span> Arbeitet direkt auf deinem Gerät</span></div></div>
       <p class="muted tutor-intro">Stelle deine Frage. Du bekommst eine verständliche Erklärung mit kleinen Schritten und Beispielen.</p>
       <div class="local-model-note"><strong>◈ Lokal und privat</strong>Dein Chat bleibt auf diesem Gerät. Für eine optionale Recherche wird nur deine aktuelle Suchfrage an Wikipedia gesendet.</div>
-      <div class="suggestion-list"><span class="field-title">Beispielfragen</span><div class="suggestion">Was bedeutet die Steigung m?</div><div class="suggestion">Wie finde ich den Startwert b?</div><div class="suggestion">Zeige mir ein weiteres Beispiel.</div></div>
+      <div id="answer-progress" class="answer-loading" role="status" aria-live="polite" hidden>
+        <span id="answer-progress-text">Die lokale KI arbeitet an deiner Antwort …</span>
+        <div class="answer-progress-track" aria-hidden="true"><div class="answer-progress-bar"></div></div>
+      </div>
       <div id="chat" class="tutor-chat" role="log" aria-live="polite"><div class="msg"><span class="who">LernKompass</span><div class="bubble">Hallo! Starte die lokale KI und stelle dann deine Frage. Ich erkläre dir das Thema in kleinen Schritten.</div></div></div>
       <label class="field tutor-input"><span>Deine Frage</span><textarea id="question" rows="4" maxlength="3000" placeholder="Was möchtest du verstehen oder üben?"></textarea></label>
       <div class="tutor-actions"><button class="primary-button" id="ask" disabled>KI fragen <span aria-hidden="true">→</span></button><button class="secondary-button" id="clear" type="button">Chat löschen</button></div>
@@ -178,11 +161,11 @@ function prompt(){return 'Du bist LernKompass, ein geduldiger Lernbegleiter für
 async function ask(){
  const q=$('question').value.trim();
  if(!q||!engine||busy)return;
- busy=true;$('ask').disabled=true;$('question').value='';add('user',q);
+ busy=true;$('ask').disabled=true;$('question').value='';$('answer-progress').hidden=false;$('answer-progress-text').textContent='Die lokale KI arbeitet an deiner Antwort …';add('user',q);
  try{
   let links=[],web='';
   if(needWeb(q)){
-   say('Suche öffentliche Informationen bei Wikipedia …');
+   $('answer-progress-text').textContent='Suche Quellen und bereite deine Erklärung vor …';say('Suche öffentliche Informationen bei Wikipedia …');
    try{
     links=(await wiki(($('subject').value+' '+$('topic').value+' '+q).slice(0,240))).slice(0,ipad?1:2);
     web=links.map(x=>'Quelle '+x.title+': '+x.extract.slice(0,ipad?260:700)).join('\n\n');
@@ -194,7 +177,7 @@ async function ask(){
   const userContent=ipad?(base+material+webText).slice(0,1250):(base+material+webText).slice(0,6000);
   const contextMessages=ipad?[]:history.slice(0,-1).slice(-2).map(x=>({...x,content:String(x.content||'').slice(0,700)}));
   const messages=[{role:'system',content:prompt()},...contextMessages,{role:'user',content:userContent}];
-  say('Die lokale KI erklärt …');
+  $('answer-progress-text').textContent='Die lokale KI formuliert deine Antwort …';say('Die lokale KI erklärt …');
   const out=await engine.chat.completions.create({messages,temperature:.25,max_tokens:ipad?240:400,stream:false,extra_body:{enable_thinking:false}});
   add('assistant',out?.choices?.[0]?.message?.content||'Ich konnte keine Antwort erzeugen.',links);
   say('Antwort fertig · lokal auf deinem Gerät erzeugt.');
@@ -211,8 +194,8 @@ async function ask(){
    add('assistant','Die Antwort konnte nicht erstellt werden.\n\nTechnischer Fehler: '+detail);
    say('Antwortfehler: '+detail.slice(0,220),true);
   }
- }finally{busy=false;$('ask').disabled=!engine}
+ }finally{$('answer-progress').hidden=true;busy=false;$('ask').disabled=!engine}
 }
 $('start').addEventListener('click',start);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.3',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.4',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
