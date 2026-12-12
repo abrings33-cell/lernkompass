@@ -52,7 +52,7 @@ a{color:inherit;text-decoration:none}
 .material-footnote{font-size:.75rem;line-height:1.5}
 .sidebar .subject-item{cursor:default}
 .sidebar .local-note{line-height:1.5}
-.version-note{color:var(--muted-2);font-size:.68rem;text-align:right;padding:0 4px 4px}
+.app-footer{width:100%;box-sizing:border-box;text-align:center;color:var(--muted-2);font-size:.75rem;line-height:1.5;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:20px;background:var(--surface)}
 @media(max-width:760px){
  .topbar{padding-top:env(safe-area-inset-top)}
  .topbar-actions{gap:8px}
@@ -65,14 +65,13 @@ a{color:inherit;text-decoration:none}
  .lesson-heading{align-items:flex-start}
  .tutor-actions{grid-template-columns:1fr}
  .tutor-chat{max-height:48vh}
- .version-note{text-align:center}
 }
 
 /* V15.8: breite, zentrierte und visuell gegliederte KI-Ausgabe. */
 @media (min-width:761px){
  .app-layout{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:24px;max-width:1600px;margin:0 auto;padding-left:28px;padding-right:28px}
  .main-content{display:contents}
- .welcome-row,.setup-card,.material-section,.version-note,.tutor-column{grid-column:2;min-width:0;width:100%}
+ .welcome-row,.setup-card,.material-section,.tutor-column{grid-column:2;min-width:0;width:100%}
  .tutor-column{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:0}
  .tutor-card{padding:clamp(20px,3vw,34px);gap:18px}
  .tutor-chat{max-height:none;min-height:320px;max-height:68vh;overflow:auto;padding:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;gap:18px}
@@ -280,7 +279,6 @@ a{color:inherit;text-decoration:none}
       <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
       <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
     </section>
-    <p class="version-note">LernKompass V15.17 · WebLLM 0.2.89 · WebGPU</p>
   </main>
 
   <aside class="tutor-column" aria-label="KI-Erklärbereich">
@@ -300,6 +298,7 @@ a{color:inherit;text-decoration:none}
     <section class="privacy-card"><span>◈</span><div><strong>Dein Lernstand bleibt lokal</strong><p>Fragen, Chatverlauf und Schulmaterialien bleiben auf diesem Gerät. Nur die optionale Wikipedia-Suche nutzt das Internet.</p></div></section>
   </aside>
 </div>
+<footer class="app-footer">LernKompass · Version 15.18 · Lokal auf deinem Gerät</footer>
 
 <script type="module">
 const CDN='https://esm.run/@mlc-ai/web-llm@0.2.89', SMALL='Qwen3.5-0.8B-q4f16_1-MLC', MAC='Qwen3.5-4B-q4f16_1-MLC', MAC2='Qwen3.5-2B-q4f16_1-MLC';
@@ -722,5 +721,5 @@ $('chat').addEventListener('click',e=>{
 });
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.17',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.18',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
