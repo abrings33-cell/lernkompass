@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.15"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.15">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=15.16"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=15.16">
 <style>
 /* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
 :root{--accent:#8db9ff}
@@ -96,13 +96,13 @@ a{color:inherit;text-decoration:none}
 @media(max-width:1120px){.app-layout{padding-top:0!important}}
 @media(max-width:760px){.app-layout{padding-top:0!important}}
 
-/* V15.15: Seitenleiste darf keine fast bildschirmhohe erste Grid-Zeile erzwingen. */
+/* V15.16: Seitenleiste darf keine fast bildschirmhohe erste Grid-Zeile erzwingen. */
 .sidebar{min-height:0!important;height:auto!important;align-self:start!important}
 .app-layout{grid-auto-rows:min-content}
 .main-content{display:grid!important;grid-column:2!important;grid-row:1!important;grid-template-columns:minmax(0,1fr);gap:22px;align-content:start;min-width:0}
 .main-content>*{grid-column:1!important;grid-row:auto!important;min-width:0;width:100%}
 .tutor-column{grid-column:2!important;grid-row:2!important;min-width:0;width:100%}
-/* V15.15: ruhige Bildkarten und interaktive Lernschritte. */
+/* V15.16: ruhige Bildkarten und interaktive Lernschritte. */
 .visual-paragraph{margin:0 0 10px;line-height:1.8}
 .visual-section-title{margin:15px 0 8px;padding:9px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:1rem;font-weight:800;line-height:1.45}
 .visual-step{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:11px;margin:10px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
@@ -140,7 +140,7 @@ a{color:inherit;text-decoration:none}
 }
 
 
-/* V15.15: interaktive Übungsformen und Schreibfelder. */
+/* V15.16: interaktive Übungsformen und Schreibfelder. */
 .cloze-bubble,.writing-bubble{display:grid;gap:12px}
 .cloze-instruction,.writing-note{margin:0;line-height:1.6}
 .cloze-sentence{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:1.02rem;line-height:2}
@@ -231,7 +231,7 @@ a{color:inherit;text-decoration:none}
       <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
       <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
     </section>
-    <p class="version-note">LernKompass V15.15 · WebLLM 0.2.89 · WebGPU</p>
+    <p class="version-note">LernKompass V15.16 · WebLLM 0.2.89 · WebGPU</p>
   </main>
 
   <aside class="tutor-column" aria-label="KI-Erklärbereich">
@@ -547,5 +547,5 @@ $('chat').addEventListener('click',e=>{
 });
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.15',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15.16',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
