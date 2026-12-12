@@ -55,6 +55,7 @@
       <p class="hint">Das Modell arbeitet am besten mit kurzen, konkreten Bildbeschreibungen. Englische Beschreibungen versteht es meist besser. Es erzeugt ein quadratisches Bild mit 512 × 512 Pixeln und schreibt keine zuverlässigen Fachbegriffe in das Bild.</p>
       <div class="actions">
         <button id="generate" type="button" disabled>✦ Bild erzeugen</button>
+        <button id="use-image" type="button" hidden>Bild in Lernsession übernehmen</button>
         <a id="download" class="download" hidden>Bild speichern</a>
       </div>
       <div id="status" class="status" role="status" aria-live="polite">Prüfe die lokale GPU …</div>
@@ -95,6 +96,7 @@
     let worker = null;
     let busy = false;
     let imageUrl = null;
+    let lastCanvas = null;
     let supported = false;
 
     function setStatus(message, error) {
@@ -148,6 +150,7 @@
             return;
           }
           context.putImageData(new ImageData(new Uint8ClampedArray(data.pixels), data.width, data.height), 0, 0);
+          lastCanvas = canvas;
           canvas.toBlob((blob) => {
             if (!blob) {
               setStatus('Das Bild konnte nicht gespeichert werden.', true);
@@ -160,6 +163,7 @@
             $('download').href = imageUrl;
             $('download').download = 'lernbild-' + topic.toLowerCase().replace(/[^a-z0-9äöüß-]+/g, '-').replace(/^-|-$/g, '') + '.png';
             $('download').hidden = false;
+            $('use-image').hidden = false;
             $('progress').hidden = true;
             $('progress').value = 100;
             setStatus('Fertig. Dein Bild wurde direkt auf diesem Gerät erzeugt.', false);
@@ -188,6 +192,7 @@
       $('generate').disabled = true;
       $('generate').textContent = 'Bild wird erzeugt …';
       $('download').hidden = true;
+      $('use-image').hidden = true;
       $('progress').hidden = false;
       $('progress').value = 0;
       checkProgress('Starte die lokale Bild-KI …', 1);
@@ -199,6 +204,25 @@
         $('generate').textContent = '✦ Erneut versuchen';
         $('progress').hidden = true;
         setStatus(error.message || 'Bild-KI konnte nicht gestartet werden.', true);
+      }
+    });
+    $('use-image').addEventListener('click', () => {
+      if (!lastCanvas) {
+        setStatus('Es ist noch kein Bild vorhanden.', true);
+        return;
+      }
+      try {
+        const dataUrl = lastCanvas.toDataURL('image/jpeg', 0.88);
+        localStorage.setItem('lernkompass-latest-generated-image', JSON.stringify({
+          subject: subjectRaw,
+          topic: topic,
+          dataUrl: dataUrl,
+          createdAt: new Date().toISOString()
+        }));
+        const params = new URLSearchParams({ subject: subjectRaw, topic: topic });
+        location.href = './local-ai.html?' + params.toString();
+      } catch (error) {
+        setStatus('Das Lernbild konnte nicht lokal gespeichert werden: ' + (error.message || 'Speicher voll'), true);
       }
     });
     checkGpu().catch((error) => {
