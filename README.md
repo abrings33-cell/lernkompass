@@ -1,46 +1,31 @@
-# LernKompass V12 – Cloudflare Workers AI
+# LernKompass V15 – lokale KI
 
-Responsive PWA für iPhone, iPad und Mac mit Dark Mode, Hoch-/Querformat und KI-Lernbegleiter.
+LernKompass läuft als installierbare PWA. Die KI-Inferenz erfolgt direkt auf dem Gerät über WebLLM und WebGPU. Es gibt keine Cloudflare-KI-API und keinen Server, an den Chat oder Schulmaterialien gesendet werden.
 
-## KI-Anbindung
+## Erststart auf dem iPad
 
-Diese Version nutzt **Cloudflare Workers AI** mit **GLM-4.7-Flash** (`@cf/zai-org/glm-4.7-flash`). Cloudflare führt das Modell als mehrsprachig, dialog- und anweisungsorientiert, mit 131.072 Token Kontext und Reasoning-Unterstützung. Das Modell ist laut Cloudflare weiterhin im Workers-Free-Tarif verfügbar.
+1. In Safari öffnen: https://abrings33-cell.github.io/lernkompass/
+2. „Lokale KI herunterladen und starten“ antippen.
+3. WLAN eingeschaltet lassen und Safari während des ersten Downloads im Vordergrund lassen.
+4. Warten, bis „Lokale KI ist bereit“ erscheint.
+5. Optional: Safari > Teilen > Zum Home-Bildschirm.
 
-Es ist kein separater Modell-API-Schlüssel nötig. Der Cloudflare Worker verwendet eine Workers-AI-Bindung namens `AI`. Die App ruft ausschließlich den eigenen Worker auf.
+Der erste Start lädt WebLLM und das Modell von externen Paket-/Modelldiensten. Die Modell-Inferenz läuft danach lokal im Browser. Safari kann zwischengespeicherte Modell-Dateien bei Speichermangel entfernen.
 
-## Kostenrahmen
+## Modellwahl
 
-Cloudflare weist für Workers Free 10.000 Neurons pro Tag aus. Das Kontingent wird täglich um 00:00 UTC zurückgesetzt. Wird das Kontingent im Free-Tarif erreicht, schlagen weitere Inferenzanfragen fehl. Zum Überschreiten ist ein Upgrade auf Workers Paid erforderlich. Für eine strikt kostenlose Nutzung **nicht upgraden**, keine Prepaid-AI-Gateway-Guthaben aktivieren und Workers Free beibehalten. Verfügbarkeit und Gratis-Kontingent können sich in Zukunft ändern.
+- iPad/iPhone: Qwen 3.5 0,8B (q4f16).
+- Mac: Qwen 3.5 4B (q4f16), bei Ladefehler Qwen 3.5 2B.
+- WebLLM-Version: 0.2.89.
 
-## Einrichtung
+Die tatsächliche Nutzbarkeit hängt von WebGPU, Safari-Version und verfügbarem Gerätespeicher ab. Ein echter iPad-Test ist noch erforderlich.
 
-Die vollständige Anleitung ist in `KI-EINRICHTEN.txt` und `worker/EINRICHTUNG-KI.txt`. Kurzfassung:
+## Online-Recherche
 
-1. App-Dateien in ein GitHub-Pages-Repository hochladen und Pages aktivieren. GitHub Free erfordert dafür ein öffentliches Repository. Keine privaten Daten oder Schlüssel hochladen.
-2. Im Cloudflare-Konto einen Worker `lernkompass-ai` anlegen und `worker/index.js` einsetzen.
-3. Unter Settings → Bindings eine Workers-AI-Bindung mit dem Namen `AI` hinzufügen.
-4. Unter Settings → Variables and Secrets `APP_ACCESS_CODE` als Secret und `ALLOWED_ORIGINS` als Textvariable setzen. `MODEL_ID` ist `@cf/zai-org/glm-4.7-flash`.
-5. Worker deployen. Die Adresse mit `/chat` in den KI-Verbindungseinstellungen von LernKompass eintragen.
-
-Das Cloudflare-Konto und der Worker sollten von einer erziehungsberechtigten Person verwaltet werden.
+Optional werden öffentliche Wikipedia-Artikel gesucht. Dabei wird nur eine Suchanfrage aus Fach, Thema und aktueller Frage gesendet. Chatverlauf und Schulmaterialdateien werden nicht übertragen. Wikipedia ist keine vollständige Internetsuche.
 
 ## Datenschutz
 
-Cloudflare beschreibt Standardinferenz ohne zustandsbehaftete Funktionen mit Zero Data Retention und sagt, dass Customer Content nicht zum Training von KI-Modellen verwendet wird. Technische Betriebsmetadaten können verarbeitet werden. Der Worker dieses Projekts schreibt keine Fragen in Logs oder Datenbanken. Der Chatverlauf wird lokal auf dem jeweiligen Gerät gespeichert. Materialtext wird nur dann gesendet, wenn das Kontrollkästchen ausdrücklich aktiviert ist. Keine persönlichen oder vertraulichen Angaben senden.
-
-## Funktionsumfang
-
-- Responsive Layouts für iPhone, iPad und Mac, Hoch- und Querformat
-- Dark Mode und barrierearme Darstellung
-- vier Lernschritte: Erklärung, Grafik, Beispiel, Üben
-- KI-Chat direkt im Erklärbereich
-- lokaler Lern- und Chatverlauf
-- TXT-/MD-Dateien werden lokal eingelesen; Versand nur mit ausdrücklicher Auswahl
-- Service-Worker-Offline-App-Shell nach erstem erfolgreichen Laden
-
-## Noch nicht enthalten
-
-- Automatische Synchronisierung zwischen iPhone, iPad und Mac
-- PDF-Textextraktion
-- Vollwertiges Benutzerkonto
-- Echte Live-Verbindung ist erst nach Worker-Deployment und Einrichtung der AI-Bindung aktiv.
+- Chat und Lernfragen werden lokal im Browser gespeichert.
+- Schulmaterialien (TXT/MD bis 1 MB) werden lokal eingelesen und nur bei aktivierter Option in den lokalen Modell-Prompt aufgenommen.
+- Bitte keine privaten Angaben in Online-Suchfragen schreiben.
