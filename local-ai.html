@@ -323,6 +323,17 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
 .image-launch-copy{max-width:70ch;line-height:1.7}
 .image-launch-button{justify-self:start;min-width:min(100%,260px)}
 @media(max-width:760px){.image-launch-button{width:100%;justify-self:stretch}}
+
+/* V16.2: return a generated learning image to the lesson view. */
+.generated-image-card{display:grid;gap:10px;padding:13px;border:1px solid #35617a;border-radius:16px;background:linear-gradient(145deg,#142c3c,#172535)}
+.generated-image-card[hidden]{display:none!important}
+.generated-image-heading{display:grid;gap:2px}
+.generated-image-heading strong{font-size:.9rem;color:var(--text)}
+.generated-image-heading span{font-size:.7rem;color:var(--muted)}
+.generated-image-card img{display:block;width:min(100%,520px);height:auto;margin:0 auto;border:1px solid var(--line);border-radius:12px;background:#0b131d}
+.generated-image-caption{margin:0;line-height:1.5}
+.generated-image-remove{justify-self:start;min-height:40px}
+@media(max-width:600px){.generated-image-remove{width:100%}}
 </style></head><body>
 <header class="topbar">
   <a class="brand" href="#session" aria-label="LernKompass Startseite">
@@ -416,6 +427,12 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
       <div class="tutor-header"><div class="tutor-avatar">✦</div><div class="tutor-title-wrap"><h2>KI-Lernbegleiter</h2><span class="offline-label"><span class="status-dot"></span> Arbeitet direkt auf deinem Gerät</span></div></div>
       <p class="muted tutor-intro">Ruhige Bildkarten, klare Schaubilder und kleine Aufgaben. Du entscheidest mit einem Klick, wie es weitergeht.</p>
       <div class="local-model-note"><strong>◈ Lokal und privat</strong>Dein Chat bleibt auf diesem Gerät. Für eine optionale Recherche wird nur deine aktuelle Suchfrage an Wikipedia gesendet.</div>
+      <div id="generated-image-card" class="generated-image-card" hidden>
+        <div class="generated-image-heading"><strong>Dein echtes KI-Lernbild</strong><span>Direkt auf deinem Gerät erzeugt</span></div>
+        <img id="generated-image" alt="KI-generiertes Bild zu deinem aktuellen Lernthema">
+        <p id="generated-image-caption" class="muted small"></p>
+        <button id="remove-generated-image" class="secondary-button generated-image-remove" type="button">Lernbild ausblenden</button>
+      </div>
       <div id="answer-progress" class="answer-loading" role="status" aria-live="polite" hidden>
         <span id="answer-progress-text">Die lokale KI arbeitet an deiner Antwort …</span>
         <div class="answer-progress-track" aria-hidden="true"><div class="answer-progress-bar"></div></div>
@@ -433,7 +450,11 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
 <script type="module">
 const CDN='https://esm.run/@mlc-ai/web-llm@0.2.89', SMALL='Qwen3.5-0.8B-q4f16_1-MLC', MAC='Qwen3.5-4B-q4f16_1-MLC', MAC2='Qwen3.5-2B-q4f16_1-MLC';
 const $=id=>document.getElementById(id), ua=navigator.userAgent||'', ipad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), mac=/Macintosh|Mac OS X/i.test(ua)&&!ipad;
-$('device').textContent=ipad?'iPad erkannt · kleines Modell':mac?'Mac erkannt · Desktop-Modell':'Mobiles Gerät · kleines Modell';$('question').maxLength=ipad?700:3000;
+$('device').textContent=ipad?'iPad erkannt · kleines Modell':mac?'Mac erkannt · Desktop-Modell':'Mobiles Gerät · kleines Modell';
+const returnParams=new URLSearchParams(location.search);
+if(returnParams.has('subject')){const requestedSubject=returnParams.get('subject');if([...$('subject').options].some(o=>o.value===requestedSubject||o.text===requestedSubject))$('subject').value=requestedSubject;}
+if(returnParams.has('topic'))$('topic').value=(returnParams.get('topic')||'').slice(0,120);
+$('question').maxLength=ipad?700:3000;
 let engine=null,worker=null,busy=false,materialText='',history=[],responseMode='normal';
 function say(t,err=false){$('status').textContent=t;$('status').classList.toggle('error',err)}
 function errorText(e){if(typeof e==='string')return e.slice(0,1200);const a=[];if(e?.name)a.push(e.name);if(e?.message)a.push(e.message);if(e?.code)a.push('Code: '+e.code);if(!a.length){try{a.push(JSON.stringify(e))}catch{a.push(String(e))}}return(a.join(' · ')||'Unbekannter Fehler').slice(0,1200)}
@@ -908,5 +929,22 @@ $('chat').addEventListener('click',e=>{
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
 $('open-image-generator').addEventListener('click',()=>{const params=new URLSearchParams({subject:$('subject').value,topic:$('topic').value.trim()});location.href='./image-generator.html?'+params.toString()});
+function restoreGeneratedImage(){
+ try{
+  const raw=localStorage.getItem('lernkompass-latest-generated-image');
+  if(!raw)return;
+  const item=JSON.parse(raw);
+  if(!item||typeof item.dataUrl!=='string'||!item.dataUrl.startsWith('data:image/'))return;
+  $('generated-image').src=item.dataUrl;
+  $('generated-image-caption').textContent='Thema: '+String(item.topic||'Deine Lernidee').slice(0,120);
+  $('generated-image-card').hidden=false;
+ }catch{}
+}
+$('remove-generated-image').addEventListener('click',()=>{
+ $('generated-image-card').hidden=true;
+ $('generated-image').removeAttribute('src');
+ try{localStorage.removeItem('lernkompass-latest-generated-image')}catch{}
+});
+restoreGeneratedImage();
 restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16.2',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
