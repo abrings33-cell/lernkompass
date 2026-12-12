@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1118"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=16.1"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=16.1">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1118"><meta name="description" content="LernKompass – lokale KI auf iPad, iPhone und Mac"><link rel="manifest" href="./manifest.webmanifest?v=16.2"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><title>LernKompass – lokale KI</title><link rel="stylesheet" href="./styles.css?v=16.2">
 <style>
 /* V15.3 visual integration: layout only; existing control IDs and handlers stay unchanged. */
 :root{color-scheme:dark;--bg:#0c1118;--surface:#131c28;--surface-2:#1b2938;--surface-3:#24364a;--text:#edf6ff;--muted:#b3c5d5;--muted-2:#8aa0b4;--line:#32475b;--accent:#65d8ff;--accent-strong:#00a7d8;--accent-bg:#16394a;--green:#62d99e;--green-bg:#153b31;--warning:#ffcf70}
@@ -317,6 +317,12 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
 }
 @media(prefers-reduced-motion:reduce){.learning-board-node,.quiz-choice,.primary-button{transition:none!important}}
 
+
+/* V16.2: dedicated local text-to-image workspace launcher. */
+.image-launch-card{display:grid;gap:12px;border-color:#35617a;background:linear-gradient(145deg,#142c3c,#172535 70%,#28233a)}
+.image-launch-copy{max-width:70ch;line-height:1.7}
+.image-launch-button{justify-self:start;min-width:min(100%,260px)}
+@media(max-width:760px){.image-launch-button{width:100%;justify-self:stretch}}
 </style></head><body>
 <header class="topbar">
   <a class="brand" href="#session" aria-label="LernKompass Startseite">
@@ -334,6 +340,7 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
   <aside class="sidebar" aria-label="Lernübersicht">
     <div class="sidebar-label">LERNEN</div>
     <a class="nav-item active" href="#session"><span class="nav-icon">▦</span><span>Mein Lernbereich</span></a>
+    <a class="nav-item" href="./image-generator.html"><span class="nav-icon">✦</span><span>Echte KI-Bilder</span></a>
     <a class="nav-item" href="#materials"><span class="nav-icon">▤</span><span>Schulmaterialien</span></a>
     <a class="nav-item" href="#tutor"><span class="nav-icon">✦</span><span>KI-Lernbegleiter</span></a>
     <div class="sidebar-divider"></div>
@@ -395,7 +402,14 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
       <input id="material" class="visually-hidden" type="file" accept=".txt,.md,text/plain,text/markdown">
       <label class="include-material"><input id="include-material" type="checkbox"><span>Ausgewählten Schulmaterialtext an die lokale KI übergeben</span></label>
     </section>
-  </main>
+  
+    <section class="setup-card panel image-launch-card" id="image-studio" aria-labelledby="image-studio-title">
+      <div class="section-heading"><div><div class="eyebrow">ECHTE KI-BILDER</div><h2 id="image-studio-title">Bilder aus deiner Lernidee erzeugen</h2></div><span class="subtle-icon" aria-hidden="true">✦</span></div>
+      <p class="muted image-launch-copy">Erzeuge ein neues Bild mit einem echten Bildmodell direkt auf deinem Gerät. Die Bildwerkstatt nutzt die GPU separat, damit die Text-KI nicht gleichzeitig Speicher belegt.</p>
+      <button class="primary-button image-launch-button" id="open-image-generator" type="button">Echte KI-Bilder erstellen <span aria-hidden="true">→</span></button>
+      <p class="muted small">Einmalig etwa 400 MB Modelldownload. Benötigt WebGPU mit shader-f16. Die Bild-KI wird in einem eigenen Bereich gestartet.</p>
+    </section>
+</main>
 
   <aside class="tutor-column" aria-label="KI-Erklärbereich">
     <section class="tutor-card panel" id="tutor">
@@ -414,7 +428,7 @@ body{background:radial-gradient(circle at 8% 12%,#103346 0,transparent 30%),radi
     <section class="privacy-card"><span>◈</span><div><strong>Dein Lernstand bleibt lokal</strong><p>Fragen, Chatverlauf und Schulmaterialien bleiben auf diesem Gerät. Nur die optionale Wikipedia-Suche nutzt das Internet.</p></div></section>
   </aside>
 </div>
-<footer class="app-footer">LernKompass · Version 16.1 · Dark Mode · Interaktiv lernen</footer>
+<footer class="app-footer">LernKompass · Version 16.2 · Dark Mode · Echte KI-Bilder</footer>
 
 <script type="module">
 const CDN='https://esm.run/@mlc-ai/web-llm@0.2.89', SMALL='Qwen3.5-0.8B-q4f16_1-MLC', MAC='Qwen3.5-4B-q4f16_1-MLC', MAC2='Qwen3.5-2B-q4f16_1-MLC';
@@ -893,5 +907,6 @@ $('chat').addEventListener('click',e=>{
 });
 
 $('start').addEventListener('click',start);$('begin-session').addEventListener('click',beginSession);$('ask').addEventListener('click',ask);$('question').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();ask()}});$('clear').addEventListener('click',()=>{if(!confirm('Den lokal gespeicherten Chat löschen?'))return;history=[];localStorage.removeItem('lernkompass-v15-chat');$('chat').replaceChildren();add('assistant','Der Chat ist leer. Was möchtest du lernen?')});$('material').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1000000||! /\.(txt|md)$/i.test(f.name)){say('Bitte eine TXT- oder MD-Datei bis 1 MB wählen.',true);return}materialText=(await f.text()).slice(0,5000);say('Datei lokal eingelesen: '+f.name)});
-restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16.1',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
+$('open-image-generator').addEventListener('click',()=>{const params=new URLSearchParams({subject:$('subject').value,topic:$('topic').value.trim()});location.href='./image-generator.html?'+params.toString()});
+restore();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16.2',{updateViaCache:'none'}).catch(()=>{}));if(!navigator.gpu){$('start').disabled=true;say('WebGPU ist in diesem Browser nicht verfügbar. Bitte aktuelles Safari verwenden.',true)}else say('WebGPU erkannt. Starte die lokale KI über die Schaltfläche.');
 </script></body></html>
